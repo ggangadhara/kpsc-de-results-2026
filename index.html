@@ -4,160 +4,176 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dept. Exam Result Search — Unofficial Utility (I-Session 2026)</title>
+  <!-- Preload results.json immediately on page load for fastest first-visit response -->
+  <link rel="preload" href="./results.json" as="fetch" crossorigin="anonymous" />
   <style>
     /* =========================================================================
-       CLEAN UTILITY THEME — ZERO EXTERNAL DEPENDENCIES, 0ms STARTUP
+       MODERN MINIMALIST DESIGN SYSTEM (ZERO EXTERNAL DEPENDENCIES)
        ========================================================================= */
     :root {
       --bg: #ffffff;
-      --surface: #ffffff;
-      --surface-muted: #f8fafc;
-      --accent: #0f172a;
-      --accent-hover: #1e293b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --text-main: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --surface: #fafafa;
+      --surface-hover: #f4f4f5;
+      --ink: #09090b;
+      --ink-secondary: #52525b;
+      --ink-muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --ring: rgba(9, 9, 11, 0.14);
+
+      /* Semantic Status Tokens */
       --emerald-bg: #ecfdf5;
-      --emerald-text: #047857;
+      --emerald-ink: #047857;
       --emerald-border: #a7f3d0;
+
       --blue-bg: #eff6ff;
-      --blue-text: #1d4ed8;
+      --blue-ink: #1d4ed8;
       --blue-border: #bfdbfe;
+
+      --indigo-bg: #eef2ff;
+      --indigo-ink: #4338ca;
+      --indigo-border: #c7d2fe;
+
       --amber-bg: #fffbeb;
-      --amber-text: #92400e;
+      --amber-ink: #92400e;
       --amber-border: #fde68a;
-      --red-bg: #fef2f2;
-      --red-text: #b91c1c;
-      --red-border: #fecaca;
+
+      --rose-bg: #fff1f2;
+      --rose-ink: #be123c;
+      --rose-border: #fecdd3;
+
       --radius-lg: 14px;
       --radius-md: 10px;
-      --radius-full: 9999px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius-sm: 7px;
+      --radius-pill: 9999px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur: 160ms;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Oxygen, Ubuntu, Cantarell, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.5;
+    html {
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
-      min-height: 100vh;
+      margin: 0;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Main Container */
-    .container {
+    /* Main Centered Container */
+    .shell {
       width: 100%;
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 24px 16px 40px;
+      max-width: 640px;
+      margin-inline: auto;
+      padding-inline: 16px;
+      padding-block: clamp(24px, 5vw, 44px) 40px;
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    @media (min-width: 640px) {
-      .container {
-        padding: 36px 24px 48px;
-      }
-    }
-
-    /* Unofficial Utility Header */
-    .utility-header {
+    /* =========================================================================
+       UNOFFICIAL UTILITY HEADER
+       ========================================================================= */
+    .header {
       text-align: center;
-      padding-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-block-end: 20px;
       border-bottom: 1px solid var(--border);
     }
 
-    .unofficial-badge {
+    .unofficial-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
-      border-radius: var(--radius-full);
+      padding-block: 4px;
+      padding-inline: 11px;
+      border-radius: var(--radius-pill);
       background-color: var(--amber-bg);
       border: 1px solid var(--amber-border);
-      color: var(--amber-text);
-      font-size: 0.7rem;
+      color: var(--amber-ink);
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.045em;
       text-transform: uppercase;
-      margin-bottom: 14px;
     }
 
-    .title-row {
+    .title-group {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
+      margin-block-start: 4px;
     }
 
-    .utility-icon {
+    .icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background-color: var(--surface-muted);
-      border: 1px solid var(--border);
-      color: var(--text-main);
       flex-shrink: 0;
     }
 
-    .utility-title {
+    .title {
       margin: 0;
-      font-size: 1.4rem;
+      font-size: clamp(1.35rem, 3.5vw, 1.65rem);
       font-weight: 700;
-      letter-spacing: -0.025em;
-      color: var(--text-main);
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-wrap: balance;
+      line-height: 1.2;
     }
 
-    @media (min-width: 640px) {
-      .utility-title {
-        font-size: 1.65rem;
-      }
-    }
-
-    .utility-subtitle {
-      margin: 8px auto 0;
-      max-width: 560px;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    .status-pill-wrap {
-      margin-top: 14px;
-      display: flex;
-      justify-content: center;
+    .subtitle {
+      margin: 0;
+      max-width: 520px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+      font-variant-numeric: tabular-nums;
     }
 
     .status-pill {
+      margin-block-start: 4px;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 12px;
-      border-radius: var(--radius-full);
-      background-color: var(--surface-muted);
+      padding-block: 4px;
+      padding-inline: 11px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 500;
-      color: var(--text-secondary);
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
     }
 
-    .status-dot {
+    .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
@@ -165,12 +181,12 @@
       flex-shrink: 0;
     }
 
-    .status-dot.loading {
+    .dot.syncing {
       background-color: #f59e0b;
-      animation: pulse 1.2s infinite ease-in-out;
+      animation: pulse 1.2s ease-in-out infinite;
     }
 
-    .status-dot.demo {
+    .dot.preview {
       background-color: #f59e0b;
     }
 
@@ -179,297 +195,239 @@
       50% { opacity: 0.35; }
     }
 
-    /* Preview Sample Data Banner */
-    .preview-banner {
+    /* Quiet Preview Indicator (hidden when live results.json loads) */
+    .preview-note {
       display: none;
-      margin-top: 16px;
-      padding: 12px 14px;
+      padding-block: 10px;
+      padding-inline: 13px;
       border-radius: var(--radius-md);
-      background-color: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: var(--amber-text);
-      font-size: 0.82rem;
-      align-items: flex-start;
-      gap: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      align-items: center;
+      gap: 8px;
     }
 
-    .preview-banner.visible {
+    .preview-note.is-visible {
       display: flex;
     }
 
-    /* Search Card */
+    /* =========================================================================
+       SEARCH CARD
+       ========================================================================= */
     .search-card {
-      margin-top: 22px;
-      padding: 20px;
+      padding: 18px;
       border-radius: var(--radius-lg);
+      background-color: var(--bg);
       border: 1px solid var(--border);
-      background-color: var(--surface);
-      box-shadow: var(--shadow-sm);
     }
 
-    @media (min-width: 640px) {
-      .search-card {
-        padding: 24px;
-      }
-    }
-
-    .search-label {
+    .field-label {
       display: block;
-      font-size: 0.875rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 10px;
+      color: var(--ink);
+      margin-block-end: 8px;
     }
 
-    .search-row {
+    .search-bar {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
-    @media (min-width: 520px) {
-      .search-row {
+    @media (min-width: 480px) {
+      .search-bar {
         flex-direction: row;
       }
     }
 
-    .input-wrap {
+    .input-shell {
       position: relative;
       flex: 1;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+
+    /* Modern :has() seamless focus ring */
+    .input-shell:has(input:focus-visible),
+    .input-shell:focus-within {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px var(--ring);
     }
 
     .reg-input {
       width: 100%;
-      font-family: inherit;
-      font-size: 16px; /* Prevents mobile auto-zoom */
+      border: none;
+      background: transparent;
+      padding-block: 11px;
+      padding-inline: 13px 38px;
+      font-family: var(--font-mono);
+      font-size: 16px; /* Prevents iOS zoom */
       font-weight: 500;
-      color: var(--text-main);
-      background-color: #ffffff;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 12px 40px 12px 14px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .reg-input::placeholder {
-      color: #94a3b8;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
       font-weight: 400;
-    }
-
-    .reg-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      color: var(--ink-muted);
     }
 
     .clear-btn {
-      display: none;
       position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
+      inset-inline-end: 6px;
       width: 28px;
       height: 28px;
       border: none;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
+      color: var(--ink-muted);
+      display: none;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
       padding: 0;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
     }
 
     .clear-btn:hover {
-      background-color: #f1f5f9;
-      color: var(--text-main);
+      background-color: var(--surface-hover);
+      color: var(--ink);
     }
 
-    .clear-btn.visible {
+    .clear-btn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+    }
+
+    .clear-btn.is-visible {
       display: inline-flex;
     }
 
-    .btn-primary {
+    .btn-search {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      border: none;
+      gap: 7px;
+      border: 1px solid var(--ink);
       border-radius: var(--radius-md);
-      background-color: var(--accent);
+      background-color: var(--ink);
       color: #ffffff;
-      font-family: inherit;
-      font-size: 0.92rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 12px 22px;
+      padding-block: 11px;
+      padding-inline: 20px;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
       white-space: nowrap;
-      text-decoration: none;
+      transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
+    .btn-search:hover {
+      background-color: #27272a;
     }
 
-    .btn-primary:active {
-      transform: scale(0.99);
+    .btn-search:active {
+      transform: scale(0.985);
     }
 
-    .btn-primary:disabled {
-      opacity: 0.7;
+    .btn-search:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .btn-search:disabled {
+      opacity: 0.65;
       cursor: wait;
     }
 
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      background-color: #ffffff;
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 9px 14px;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-      white-space: nowrap;
-      text-decoration: none;
+    .error-msg {
+      display: none;
+      margin-block-start: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--rose-ink);
     }
 
-    .btn-secondary:hover {
-      background-color: var(--surface-muted);
+    .error-msg.is-visible {
+      display: block;
     }
 
-    .btn-pdf {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: 1px solid var(--primary);
-      border-radius: var(--radius-md);
-      background-color: var(--blue-bg);
-      color: var(--blue-text);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 9px 14px;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-      white-space: nowrap;
-      text-decoration: none;
-    }
-
-    .btn-pdf:hover {
-      background-color: #dbeafe;
-    }
-
-    .sample-chips {
+    .sample-row {
       display: none;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      margin-top: 12px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      margin-block-start: 12px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
     }
 
-    .sample-chips.visible {
+    .sample-row.is-visible {
       display: flex;
     }
 
-    .chip-btn {
+    .sample-chip {
       border: 1px solid var(--border);
-      background-color: var(--surface-muted);
-      color: var(--text-secondary);
-      border-radius: 7px;
-      padding: 4px 9px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
+      background-color: var(--surface);
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      padding-block: 3px;
+      padding-inline: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
       cursor: pointer;
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
     }
 
-    .chip-btn:hover {
-      background-color: #e2e8f0;
-      color: var(--text-main);
+    .sample-chip:hover {
+      background-color: var(--surface-hover);
+      color: var(--ink);
     }
 
-    /* Inline Validation Message */
-    .inline-msg {
+    /* =========================================================================
+       RESULT PANEL
+       ========================================================================= */
+    .result-region {
       display: none;
-      margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--red-text);
-      font-weight: 500;
     }
 
-    .inline-msg.visible {
+    .result-region.is-visible {
       display: block;
+      animation: rise var(--dur) var(--ease) both;
     }
 
-    /* Note & Official Source Verification Callout */
-    .source-callout {
-      margin-top: 16px;
-      padding: 16px 18px;
-      border-radius: var(--radius-lg);
-      background-color: var(--surface-muted);
-      border: 1px solid var(--border);
-    }
-
-    .source-callout-title {
-      margin: 0 0 6px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .source-callout-text {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
-    .source-actions {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Result Container */
-    .result-area {
-      display: none;
-      margin-top: 22px;
-      animation: fadeIn 0.2s ease-out forwards;
-    }
-
-    .result-area.visible {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .result-card {
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
-      background-color: #ffffff;
-      box-shadow: var(--shadow-sm);
+      background-color: var(--bg);
       overflow: hidden;
     }
 
-    .result-header {
-      padding: 18px 20px;
-      background-color: var(--surface-muted);
+    .result-head {
+      padding-block: 16px;
+      padding-inline: 18px;
+      background-color: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -478,178 +436,182 @@
       gap: 12px;
     }
 
-    .reg-label {
-      font-size: 0.72rem;
+    .reg-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .reg-kicker {
+      font-size: 0.68rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
     }
 
-    .reg-value {
-      font-size: 1.55rem;
+    .reg-number-display {
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 4vw, 1.6rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--text-main);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      line-height: 1.2;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
     }
 
-    .centre-text {
-      margin-top: 2px;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
+    .head-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
-    .centre-text strong {
-      color: var(--text-main);
-    }
-
-    /* Badges */
-    .badge {
+    .pill {
       display: inline-flex;
       align-items: center;
-      padding: 4px 12px;
-      border-radius: var(--radius-full);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+      padding-block: 3px;
+      padding-inline: 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       border: 1px solid transparent;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .badge-emerald {
+    .pill-neutral {
+      background-color: var(--bg);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .pill-emerald {
       background-color: var(--emerald-bg);
-      color: var(--emerald-text);
+      color: var(--emerald-ink);
       border-color: var(--emerald-border);
     }
 
-    .badge-blue {
+    .pill-blue {
       background-color: var(--blue-bg);
-      color: var(--blue-text);
+      color: var(--blue-ink);
       border-color: var(--blue-border);
     }
 
-    .badge-amber {
+    .pill-indigo {
+      background-color: var(--indigo-bg);
+      color: var(--indigo-ink);
+      border-color: var(--indigo-border);
+    }
+
+    .pill-amber {
       background-color: var(--amber-bg);
-      color: var(--amber-text);
+      color: var(--amber-ink);
       border-color: var(--amber-border);
     }
 
-    .badge-red {
-      background-color: var(--red-bg);
-      color: var(--red-text);
-      border-color: var(--red-border);
+    .pill-rose {
+      background-color: var(--rose-bg);
+      color: var(--rose-ink);
+      border-color: var(--rose-border);
     }
 
     .result-body {
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 18px;
     }
 
-    .section-head {
+    .block-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-block-end: 8px;
+    }
+
+    .block-title {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .block-caption {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean Subject List */
+    .subject-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .subject-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .section-count {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    /* Tables */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    thead th {
-      background-color: var(--surface-muted);
+      gap: 12px;
+      padding-block: 10px;
+      padding-inline: 12px;
       border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
+      background-color: var(--bg);
     }
 
-    tbody td {
-      padding: 10px 12px;
-      font-size: 0.875rem;
-      border-bottom: 1px solid #f1f5f9;
-      color: var(--text-main);
-    }
-
-    tbody tr:last-child td {
+    .subject-row:last-child {
       border-bottom: none;
     }
 
-    .col-sl {
-      width: 46px;
-      color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
+    .subject-row.row-indigo {
+      background-color: var(--indigo-bg);
+      background-color: color-mix(in srgb, var(--indigo-bg) 55%, #ffffff);
     }
 
-    .col-class {
-      text-align: right;
-      width: 126px;
-      white-space: nowrap;
-    }
-
-    /* Note Items (Appendix B & C) */
-    .note-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .note-item {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
+    .subject-row.row-amber {
       background-color: var(--amber-bg);
-      border: 1px solid var(--amber-border);
+      background-color: color-mix(in srgb, var(--amber-bg) 60%, #ffffff);
     }
 
-    .note-subject {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--text-main);
+    .subject-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
     }
 
-    /* Withheld Alert (Appendix D) */
-    .withheld-box {
-      padding: 14px;
+    .subject-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .subject-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    /* Withheld Alert */
+    .withheld-alert {
+      padding-block: 12px;
+      padding-inline: 14px;
       border-radius: var(--radius-md);
-      background-color: var(--red-bg);
-      border: 1px solid var(--red-border);
-      color: var(--red-text);
-      font-size: 0.875rem;
+      background-color: var(--rose-bg);
+      border: 1px solid var(--rose-border);
+      color: var(--rose-ink);
+      font-size: 0.83rem;
       font-weight: 500;
       display: flex;
       align-items: flex-start;
@@ -657,227 +619,232 @@
       word-break: break-word;
     }
 
-    /* Compact Verification Reminder & Retotalling Note */
-    .verify-reminder {
-      padding: 10px 13px;
+    .inline-verify {
+      padding-block: 10px;
+      padding-inline: 12px;
       border-radius: var(--radius-md);
-      background-color: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      font-size: 0.78rem;
-      color: var(--amber-text);
-      line-height: 1.45;
-    }
-
-    .verify-reminder a {
-      color: var(--amber-text);
-      font-weight: 700;
-      text-decoration: underline;
-    }
-
-    .retotal-note {
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background-color: var(--surface-muted);
+      background-color: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
     }
 
-    .retotal-note strong {
-      color: var(--text-main);
+    .inline-verify a {
+      color: var(--ink);
+      font-weight: 600;
+      text-underline-offset: 2px;
     }
 
-    /* Action Bar */
-    .action-bar {
-      padding-top: 14px;
-      border-top: 1px solid #f1f5f9;
+    /* Not Found State */
+    .empty-card {
+      padding: 24px 18px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      text-align: center;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
       gap: 10px;
     }
 
-    /* Not Found Card */
-    .not-found-card {
-      padding: 26px 20px;
-      border-radius: var(--radius-lg);
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--surface);
       border: 1px solid var(--border);
-      background-color: #ffffff;
-      box-shadow: var(--shadow-sm);
-      text-align: center;
-    }
-
-    .not-found-icon {
+      color: var(--ink-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background-color: var(--surface-muted);
-      color: var(--text-muted);
-      margin-bottom: 12px;
     }
 
-    .not-found-title {
+    .empty-title {
       margin: 0;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--ink);
     }
 
-    .not-found-text {
-      margin: 8px auto 0;
-      max-width: 500px;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
+    .empty-desc {
+      margin: 0;
+      max-width: 480px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    .retotal-box {
+      width: 100%;
+      margin-block-start: 6px;
+      padding-block: 10px;
+      padding-inline: 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      text-align: left;
+      text-wrap: pretty;
+    }
+
+    .retotal-box strong {
+      color: var(--ink);
+    }
+
+    /* =========================================================================
+       NOTE & SOURCE VERIFICATION CARD (ALWAYS VISIBLE)
+       ========================================================================= */
+    .source-card {
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .source-title {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .source-text {
+      margin: 0;
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
       line-height: 1.55;
+      text-wrap: pretty;
     }
 
-    /* Print-Only Elements */
-    .print-only {
-      display: none;
+    .source-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-block-start: 2px;
     }
 
-    /* Minimalist Footer */
-    .portal-footer {
+    @media (min-width: 460px) {
+      .source-actions {
+        flex-direction: row;
+      }
+    }
+
+    .btn-ghost {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding-block: 9px;
+      padding-inline: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-hover);
+      border-color: #a1a1aa;
+    }
+
+    .btn-ghost:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       MINIMALIST FOOTER
+       ========================================================================= */
+    .footer {
       width: 100%;
       border-top: 1px solid var(--border);
-      background-color: var(--surface-muted);
-      padding: 20px 16px;
+      padding-block: 18px;
+      padding-inline: 16px;
       text-align: center;
-      margin-top: auto;
+      background-color: var(--bg);
     }
 
-    .footer-credit {
+    .footer-text {
       margin: 0;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
     }
 
-    /* Strict Single-Page A4 Portrait Print Styling */
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        font-size: 10.5pt !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-only {
-        display: block !important;
-      }
-      .container {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .print-header-block {
-        text-align: center;
-        padding-bottom: 12px;
-        margin-bottom: 14px;
-        border-bottom: 1px solid #cbd5e1;
-      }
-      .print-header-title {
-        margin: 0;
-        font-size: 13pt;
-        font-weight: 700;
-        color: #0f172a;
-      }
-      .print-header-sub {
-        margin: 4px 0 0;
-        font-size: 9pt;
-        color: #475569;
-      }
-      .result-card {
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-        break-inside: avoid;
-      }
-      .print-footer-block {
-        margin-top: 18px;
-        padding-top: 10px;
-        border-top: 1px solid #cbd5e1;
-        font-size: 8.5pt;
-        color: #475569;
-        line-height: 1.45;
-      }
-      .print-credit {
-        margin-top: 10px;
-        padding-top: 8px;
-        border-top: 1px solid #e2e8f0;
-        text-align: center;
-        font-size: 8.5pt;
-        font-weight: 600;
-        color: #334155;
-      }
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+    /* Respect Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 <body>
 
-  <main class="container">
-    <!-- Print-Only Unofficial Header -->
-    <div class="print-only print-header-block">
-      <p class="print-header-title">Unofficial Result Summary — Verify with Official KPSC Notification PDF</p>
-      <p class="print-header-sub">Departmental Examinations (I-Session 2026) &bull; Ref: PSC 521 DE/26-27/466, Dated: 21/11/2026 (Held: July &amp; Aug 2026)</p>
-    </div>
-
-    <!-- Unofficial Search Utility Header -->
-    <header class="no-print utility-header">
-      <div class="unofficial-badge">
-        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+  <main class="shell">
+    <!-- Unofficial Utility Header -->
+    <header class="header">
+      <div class="unofficial-pill">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.25"></circle>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4.25m0 3.25h.01"></path>
         </svg>
         <span>UNOFFICIAL SEARCH UTILITY &bull; NOT AN OFFICIAL KPSC WEBSITE</span>
       </div>
 
-      <div>
-        <div class="title-row">
-          <span class="utility-icon" aria-hidden="true">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0011.01 11.01z" />
-            </svg>
-          </span>
-          <h1 class="utility-title">Dept. Exam Result Search</h1>
-        </div>
-        <p class="utility-subtitle">
-          Quick lookup for I-Session 2026 Departmental Exam results (Held July &amp; Aug 2026) &bull; Ref: PSC 521 DE/26-27/466, Dt: 21/11/2026
-        </p>
+      <div class="title-group">
+        <span class="icon-badge" aria-hidden="true">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M20 20l-3.65-3.65"></path>
+          </svg>
+        </span>
+        <h1 class="title">Dept. Exam Result Search</h1>
       </div>
 
-      <div class="status-pill-wrap">
-        <span class="status-pill" id="statusPill">
-          <span class="status-dot loading" id="statusDot" aria-hidden="true"></span>
-          <span id="statusText">13,038 candidates across 31 centres &bull; Connecting...</span>
-        </span>
+      <p class="subtitle">
+        Departmental Examinations (I-Session 2026) &bull; Held July &amp; Aug 2026 &bull; Ref: PSC 521 DE/26-27/466 (21/11/2026)
+      </p>
+
+      <div class="status-pill" id="statusPill" aria-live="polite">
+        <span class="dot syncing" id="statusDot" aria-hidden="true"></span>
+        <span id="statusText">Syncing database&hellip;</span>
       </div>
     </header>
 
-    <!-- Preview Sample Data Notice (shown only if neither data/manifest.json nor results.json can be fetched) -->
-    <div id="previewBanner" class="no-print preview-banner" role="status">
-      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    <!-- Quiet Preview Mode Indicator (Only shown if ./results.json cannot be fetched) -->
+    <div id="previewNote" class="preview-note" role="status">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" style="flex-shrink:0;" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.25"></circle>
+        <path stroke-linecap="round" d="M12 11.5v4.5m0-8h.01"></path>
       </svg>
-      <span><strong>Preview Sample Data Mode:</strong> Live database files (<code>results.json</code> / <code>data/manifest.json</code>) were not reachable. Showing built-in sample records for testing.</span>
+      <span>Preview mode active (<code>results.json</code> not found locally). Showing sample records.</span>
     </div>
 
     <!-- Search Card -->
-    <section class="no-print search-card" aria-label="Result Search">
+    <section class="search-card" aria-label="Search by Register Number">
       <form id="searchForm" novalidate>
-        <label for="regInput" class="search-label">Candidate Register Number</label>
-        <div class="search-row">
-          <div class="input-wrap">
+        <label for="regInput" class="field-label">Register Number</label>
+        <div class="search-bar">
+          <div class="input-shell">
             <input
               id="regInput"
               class="reg-input"
@@ -886,78 +853,70 @@
               pattern="[0-9]*"
               maxlength="7"
               autocomplete="off"
-              placeholder="Enter 7-digit Reg. No. (e.g., 1722062)"
+              placeholder="Enter 7-digit Register Number (e.g., 1722062)"
               aria-label="Enter 7-digit Register Number"
             />
             <button
               type="button"
               id="clearBtn"
               class="clear-btn"
-              title="Clear input"
+              title="Clear"
               aria-label="Clear register number"
             >
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
               </svg>
             </button>
           </div>
-          <button type="submit" id="searchBtn" class="btn-primary">Check Result</button>
+          <button type="submit" id="searchBtn" class="btn-search">Search</button>
         </div>
-        <div id="inlineMsg" class="inline-msg" role="alert"></div>
-        <div id="sampleChips" class="sample-chips">
-          <span>Try sample:</span>
-          <button type="button" class="chip-btn" data-reg="1722062">1722062</button>
-          <button type="button" class="chip-btn" data-reg="1722008">1722008</button>
-          <button type="button" class="chip-btn" data-reg="1700727">1700727</button>
+
+        <div id="errorMsg" class="error-msg" role="alert"></div>
+
+        <div id="sampleRow" class="sample-row">
+          <span>Samples:</span>
+          <button type="button" class="sample-chip" data-reg="1722062">1722062</button>
+          <button type="button" class="sample-chip" data-reg="1700061">1700061</button>
+          <button type="button" class="sample-chip" data-reg="1700002">1700002</button>
+          <button type="button" class="sample-chip" data-reg="1700727">1700727</button>
         </div>
       </form>
     </section>
 
-    <!-- Result Display Container -->
-    <section id="resultArea" class="result-area" aria-live="polite"></section>
+    <!-- Result Panel -->
+    <section id="resultRegion" class="result-region" aria-live="polite"></section>
 
-    <!-- Note & Official Source Verification Callout (Always Visible) -->
-    <section class="no-print source-callout" aria-label="Note and Official Source Verification">
-      <h2 class="source-callout-title">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    <!-- Note & Official Source Verification Card (Always Visible) -->
+    <section class="source-card" aria-label="Note and Source Verification">
+      <h2 class="source-title">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
-        <span>Note &amp; Official Source Verification</span>
+        <span>Note &amp; Source Verification</span>
       </h2>
-      <p class="source-callout-text">
-        Note: This is an independent, unofficial tool built purely for quick searching and is not affiliated with KPSC.
-        Data is automatically extracted from the published result PDF. Please cross-check your register number in the official source PDF below for final confirmation.
+      <p class="source-text">
+        This is an independent, unofficial search utility created for quick lookup. Results are indexed from the official KPSC Departmental Examinations (I-Session 2026) notification PDF. Please cross-check your register number in the official source PDF below for final verification.
       </p>
       <div class="source-actions">
-        <a href="./DE-mkresweb_1796211268.pdf" download="KPSC_DE_I_Session_2026_Results.pdf" class="btn-pdf">
-          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        <a href="./DE-mkresweb_1796211268.pdf" download class="btn-ghost">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 19h16"></path>
           </svg>
-          Download Official Source PDF
+          <span>Download Source PDF</span>
         </a>
-        <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener" class="btn-secondary">
-          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener" class="btn-ghost">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5m0-5L10 14M19 13v5a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1h5"></path>
           </svg>
-          Open PDF in Browser
+          <span>Open PDF in Browser</span>
         </a>
       </div>
     </section>
-
-    <!-- Print-Only Official Disclaimer & Credit -->
-    <div class="print-only print-footer-block">
-      <strong>Disclaimer:</strong>
-      This is an unofficial summary generated for quick reference from the KPSC Departmental Examinations (I-Session 2026) Provisional Result Notification
-      (No. PSC 521 DE/26-27/466, Dated: 21/11/2026). Please cross-check your register number against the official KPSC notification PDF for final confirmation.
-      <div class="print-credit">
-        Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya
-      </div>
-    </div>
   </main>
 
   <!-- Minimalist Footer -->
-  <footer class="no-print portal-footer">
-    <p class="footer-credit">Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya</p>
+  <footer class="footer">
+    <p class="footer-text">Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya</p>
   </footer>
 
   <script>
@@ -965,221 +924,171 @@
       'use strict';
 
       /* =====================================================================
-         1. EMBEDDED METADATA (0ms STARTUP)
+         1. DEFAULT METADATA & FALLBACK PREVIEW DATASET
          ===================================================================== */
+      const CACHE_NAME = 'kpsc-de-2026-v3';
+      const DATA_URL = './results.json';
+
       let META = {
-        title: "KPSC Departmental Examinations (I-Session 2026)",
-        notification: "No. PSC 521 DE/26-27/466",
-        date: "21/11/2026",
+        title: 'KPSC Departmental Examinations (I-Session 2026)',
+        notification: 'No. PSC 521 DE/26-27/466',
+        date: '21/11/2026',
         pages: 313,
         totalCandidates: 13038,
         centresCount: 31
       };
 
       let CENTRES = [
-        "UNKNOWN","BENGALURU","BELAGAVI","BALLARI","BIDAR","BAGALKOT",
-        "CHAMARAJANAGAR","CHIKKABALLAPUR","CHIKKAMAGALURU","CHITRADURGA",
-        "DHARWAD","DAVANAGERE","GADAG","HASSAN","HAVERI","KALABURAGI",
-        "KARWAR","KOLAR","KOPPAL","MANDYA","MANGALURU","MADIKERI","MYSURU",
-        "RAMANAGARA","RAICHUR","SHIVAMOGGA","TUMAKURU","UDUPI","VIJAYAPURA",
-        "YADAGIRI","VIJAYANAGAR"
+        'UNKNOWN','BENGALURU','BELAGAVI','BALLARI','BIDAR','BAGALKOT',
+        'CHAMARAJANAGAR','CHIKKABALLAPUR','CHIKKAMAGALURU','CHITRADURGA',
+        'DHARWAD','DAVANAGERE','GADAG','HASSAN','HAVERI','KALABURAGI',
+        'KARWAR','KOLAR','KOPPAL','MANDYA','MANGALURU','MADIKERI','MYSURU',
+        'RAMANAGARA','RAICHUR','SHIVAMOGGA','TUMAKURU','UDUPI','VIJAYAPURA',
+        'YADAGIRI','VIJAYANAGAR'
       ];
 
       let SUBJECTS = [
-        "ACCOUNTS LOWER","COMMUNITY DEVELOPMENT PART-I","COMMUNITY DEVELOPMENT PART-II",
-        "FOREST PAPER-I (FOREST GUARDS ONLY)","FOREST PAPER-II(FOREST GUARDS ONLY)",
-        "GENERAL LAW PART-II","KARNATAKA HOME-GUARDS MANUAL",
-        "ACTS & RULES RELATING TO WOMEN & CHILD DEVPT.","MOTOR VEHICLES",
-        "MINING PART - I","MINING PART - II","PRISONS",
-        "S. W. & B. C. MANUAL PART - I","S. W. & B. C. MANUAL PART - II",
-        "YOUTH SERVICE MANUAL","EXCISE","POLICE MANUAL","ACCOUNTS HIGHER",
-        "COMMERCIAL TAXES PART - II (LOWER)","FOREST","FACTORIES & BOILERS LAWS",
-        "LABOUR","LOCAL-LAWS & COMMERCIAL BOOK-KEEPING",
-        "PRESS & ALLIED OFFICE MANUAL HIGHER","P.W.D. HIGHER PART - I",
-        "P.W.D. HIGHER PART - II","P.W.D. LOWER","REGISTRATION","SERICULTURE",
-        "CO-OPERATION","GENERAL LAW PART - I","MUNICIPAL & LOCAL BOARDS",
-        "REVENUE HIGHER PART - I","REVENUE HIGHER PART - II","REVENUE LOWER",
-        "COMMERCIAL TAXES PART - I (HIGHER)","CO-OPERATIVE AUDIT EXAMINATION",
-        "INSURANCE ADVANCED","INSURANCE HIGHER","INSURANCE LOWER",
-        "KANNADA LANGUAGE","FOOD & CIVIL SUPPLIES",
-        "K C P S C & DIST FORUM SERVICE EXAMN.","SECRETARIATE MANUAL PART - I",
-        "SECRETARIATE MANUAL PART - II","SPECIAL LAWS & SERVICE RULES",
-        "TRANSLATION TEST","S. A. S. PART - I","S. A. S. PART - II",
-        "S. A. S. PART - III","TREASURY ACCOUNTS PART - I",
-        "TREASURY ACCOUNTS PART - II","ELECTRICITY LAWS EXAMINATION",
-        "ELECY (A & A) LAWS (HR) EXAM PART - I",
-        "ELECY (A & A) LAWS (HR) EXAM PART - II",
-        "ELECTRICITY (A & A) LAWS (LOWER) EXAMN",
-        "KAR. ADMINISTRATIVE TRIBUNAL EXAMN","KANNADA (IAS, IFS & IPS)",
-        "ACTS & RULES RELATING TO DIFF. ABLED & SR. CITIZENS",
-        "FIRE FORCE ACT, 1964, RULES AND MANUAL",
-        "EMPLOYMENT EXG.PROCEDURE-HIGHER","MARKETING",
-        "EMPLOYMENT EXG.PROCEDURE-LOWER"
+        'ACCOUNTS LOWER','COMMUNITY DEVELOPMENT PART-I','COMMUNITY DEVELOPMENT PART-II',
+        'FOREST PAPER-I (FOREST GUARDS ONLY)','FOREST PAPER-II(FOREST GUARDS ONLY)',
+        'GENERAL LAW PART-II','KARNATAKA HOME-GUARDS MANUAL',
+        'ACTS & RULES RELATING TO WOMEN & CHILD DEVPT.','MOTOR VEHICLES',
+        'MINING PART - I','MINING PART - II','PRISONS',
+        'S. W. & B. C. MANUAL PART - I','S. W. & B. C. MANUAL PART - II',
+        'YOUTH SERVICE MANUAL','EXCISE','POLICE MANUAL','ACCOUNTS HIGHER',
+        'COMMERCIAL TAXES PART - II (LOWER)','FOREST','FACTORIES & BOILERS LAWS',
+        'LABOUR','LOCAL-LAWS & COMMERCIAL BOOK-KEEPING',
+        'PRESS & ALLIED OFFICE MANUAL HIGHER','P.W.D. HIGHER PART - I',
+        'P.W.D. HIGHER PART - II','P.W.D. LOWER','REGISTRATION','SERICULTURE',
+        'CO-OPERATION','GENERAL LAW PART - I','MUNICIPAL & LOCAL BOARDS',
+        'REVENUE HIGHER PART - I','REVENUE HIGHER PART - II','REVENUE LOWER',
+        'COMMERCIAL TAXES PART - I (HIGHER)','CO-OPERATIVE AUDIT EXAMINATION',
+        'INSURANCE ADVANCED','INSURANCE HIGHER','INSURANCE LOWER',
+        'KANNADA LANGUAGE','FOOD & CIVIL SUPPLIES',
+        'K C P S C & DIST FORUM SERVICE EXAMN.','SECRETARIATE MANUAL PART - I',
+        'SECRETARIATE MANUAL PART - II','SPECIAL LAWS & SERVICE RULES',
+        'TRANSLATION TEST','S. A. S. PART - I','S. A. S. PART - II',
+        'S. A. S. PART - III','TREASURY ACCOUNTS PART - I',
+        'TREASURY ACCOUNTS PART - II','ELECTRICITY LAWS EXAMINATION',
+        'ELECY (A & A) LAWS (HR) EXAM PART - I',
+        'ELECY (A & A) LAWS (HR) EXAM PART - II',
+        'ELECTRICITY (A & A) LAWS (LOWER) EXAMN',
+        'KAR. ADMINISTRATIVE TRIBUNAL EXAMN','KANNADA (IAS, IFS & IPS)',
+        'ACTS & RULES RELATING TO DIFF. ABLED & SR. CITIZENS',
+        'FIRE FORCE ACT, 1964, RULES AND MANUAL',
+        'EMPLOYMENT EXG.PROCEDURE-HIGHER','MARKETING',
+        'EMPLOYMENT EXG.PROCEDURE-LOWER'
       ];
 
-      /* Built-in sample data (used ONLY if both data/manifest.json & results.json fail) */
-      const DEMO_DATA = {
-        "1722062": { c: 19, a: [[30, 1], [5, 1], [17, 1]] },
-        "1722008": { c: 19, a: [[0, 2], [5, 2], [17, 2], [18, 2], [30, 1], [35, 1]] },
-        "1700727": { c: 1, w: ["WITH-HELD AS PER EFILE: KPSCKA/DEBR/DEFL/15/2026-DEPT EXAM (COMP NO:365389) DT:13-10-2026"] }
+      /* Built-in fallback preview records (ONLY used if ./results.json cannot be fetched) */
+      const FALLBACK_RECORDS = {
+        '1722062': { c: 19, a: [[30, 1], [5, 1], [17, 1]] },
+        '1700061': { c: 1, a: [[47, 2], [48, 2]], b: [[49, 'Passed in Paper-2 to 5']] },
+        '1700002': { c: 1, a: [[0, 2], [34, 1]], x: [[17, 'Exemption in Paper 2']] },
+        '1700727': { c: 1, w: ['WITH-HELD AS PER EFILE:KPSCKA/DEBR/DEFL/15/2026-DEPT EXAM(COMP NO:365389) DT:13-10-2026'] }
       };
 
       /* =====================================================================
-         2. ULTRA-FAST DATA ENGINE (SHARDED -> MONOLITH -> DEMO + CACHE API)
+         2. NON-BLOCKING STALE-WHILE-REVALIDATE DATA LOADER
          ===================================================================== */
-      const CACHE_NAME = 'kpsc-de-2026-v3';
-      const shardCache = new Map(); // prefix4 -> Promise<Object|null>
-      let dataMode = 'init';        // 'init' | 'sharded' | 'monolith' | 'demo'
-      let initPromise = null;
-      let monolithData = null;
+      let recordsMap = null;
+      let loadPromise = null;
 
       const statusDot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
-      const previewBanner = document.getElementById('previewBanner');
-      const sampleChips = document.getElementById('sampleChips');
+      const previewNote = document.getElementById('previewNote');
+      const sampleRow = document.getElementById('sampleRow');
 
-      function setStatus(state, text) {
-        statusDot.className = 'status-dot' + (state === 'loading' ? ' loading' : state === 'demo' ? ' demo' : '');
+      function setStatus(mode, text) {
+        statusDot.className = 'dot' + (mode === 'syncing' ? ' syncing' : mode === 'preview' ? ' preview' : '');
         statusText.textContent = text;
       }
 
-      /**
-       * Cache-first JSON fetch with background cache write
-       */
-      async function fetchJsonCached(url) {
-        if ('caches' in window) {
-          try {
-            const cache = await caches.open(CACHE_NAME);
-            const cached = await cache.match(url);
-            if (cached && cached.ok) {
-              return { ok: true, status: 200, data: await cached.json() };
-            }
-          } catch (_) { /* Cache API unavailable */ }
-        }
+      function applyDataset(payload) {
+        if (!payload || !payload.d) return false;
+        if (payload.meta) META = Object.assign({}, META, payload.meta);
+        if (Array.isArray(payload.c)) CENTRES = payload.c;
+        if (Array.isArray(payload.s)) SUBJECTS = payload.s;
+        recordsMap = payload.d;
 
-        const res = await fetch(url, { cache: 'default' });
-        if (!res.ok) {
-          return { ok: false, status: res.status, data: null };
-        }
-
-        const clone = res.clone();
-        const data = await res.json();
-
-        if ('caches' in window) {
-          try {
-            const cache = await caches.open(CACHE_NAME);
-            cache.put(url, clone);
-          } catch (_) {}
-        }
-
-        return { ok: true, status: 200, data };
+        const count = Number(META.totalCandidates || Object.keys(recordsMap).length).toLocaleString();
+        const centres = META.centresCount || Math.max(0, CENTRES.length - 1);
+        setStatus('ready', `${count} candidates • ${centres} centres`);
+        previewNote.classList.remove('is-visible');
+        sampleRow.classList.remove('is-visible');
+        return true;
       }
 
       /**
-       * Non-blocking bootstrap: checks data/manifest.json first, falls back to results.json, then demo
+       * Stale-while-revalidate fetch using Browser Cache API (kpsc-de-2026-v3)
+       * Repeat visits resolve in ~20ms from cache while silently refreshing in background.
        */
-      function initDataSource() {
-        if (initPromise) return initPromise;
-        initPromise = (async () => {
-          // 1. Check for sharded prefix manifest
-          try {
-            const man = await fetchJsonCached('./data/manifest.json');
-            if (man.ok && man.data) {
-              if (man.data.meta) META = Object.assign({}, META, man.data.meta);
-              if (Array.isArray(man.data.c)) CENTRES = man.data.c;
-              if (Array.isArray(man.data.s)) SUBJECTS = man.data.s;
-              dataMode = 'sharded';
-              setStatus('ready', `${Number(META.totalCandidates).toLocaleString()} candidates across ${META.centresCount} centres • Ready`);
-              return;
+      function loadDatabase() {
+        if (loadPromise) return loadPromise;
+
+        loadPromise = (async () => {
+          let servedFromCache = false;
+
+          // 1. Try instant Cache API read
+          if ('caches' in window) {
+            try {
+              const cache = await caches.open(CACHE_NAME);
+              const cachedRes = await cache.match(DATA_URL);
+              if (cachedRes && cachedRes.ok) {
+                const cachedJson = await cachedRes.json();
+                servedFromCache = applyDataset(cachedJson);
+              }
+            } catch (_) {
+              /* Cache API unavailable or blocked */
             }
-          } catch (_) {}
+          }
 
-          // 2. Fallback to monolith results.json (Cache API makes repeat visits <50ms)
-          try {
-            const mono = await fetchJsonCached('./results.json');
-            if (mono.ok && mono.data && mono.data.d) {
-              monolithData = mono.data.d;
-              if (mono.data.meta) META = Object.assign({}, META, mono.data.meta);
-              if (Array.isArray(mono.data.c)) CENTRES = mono.data.c;
-              if (Array.isArray(mono.data.s)) SUBJECTS = mono.data.s;
-              dataMode = 'monolith';
-              setStatus('ready', `${Number(META.totalCandidates).toLocaleString()} candidates across ${META.centresCount} centres • Ready`);
-              return;
+          // 2. Network fetch (background revalidate if already served from cache)
+          const networkFetch = (async () => {
+            try {
+              const res = await fetch(DATA_URL, { cache: 'default' });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const clone = res.clone();
+              const json = await res.json();
+              applyDataset(json);
+
+              if ('caches' in window) {
+                try {
+                  const cache = await caches.open(CACHE_NAME);
+                  await cache.put(DATA_URL, clone);
+                } catch (_) {}
+              }
+              return true;
+            } catch (_) {
+              return false;
             }
-          } catch (_) {}
+          })();
 
-          // 3. Offline preview sample fallback
-          dataMode = 'demo';
-          setStatus('demo', 'Preview Mode (Sample Data)');
-          previewBanner.classList.add('visible');
-          sampleChips.classList.add('visible');
-        })();
-        return initPromise;
-      }
+          if (servedFromCache) {
+            // Return immediately for ~20ms repeat visits; networkFetch finishes silently
+            return;
+          }
 
-      /**
-       * Predictive 4-digit prefix prefetch (only runs in sharded mode)
-       */
-      function prefetchShard(prefix) {
-        if (dataMode !== 'sharded' || !/^\d{4}$/.test(prefix)) return null;
-        if (shardCache.has(prefix)) return shardCache.get(prefix);
-
-        const p = (async () => {
-          try {
-            const res = await fetchJsonCached(`./data/${prefix}.json`);
-            if (res.ok && res.data) return res.data;
-          } catch (_) {}
-          return null;
+          const ok = await networkFetch;
+          if (!ok && !recordsMap) {
+            recordsMap = FALLBACK_RECORDS;
+            setStatus('preview', 'Preview mode • 4 sample records');
+            previewNote.classList.add('is-visible');
+            sampleRow.classList.add('is-visible');
+          }
         })();
 
-        shardCache.set(prefix, p);
-        return p;
-      }
-
-      /**
-       * Resolves a 7-digit register number across active data source
-       */
-      async function lookupCandidate(regNo) {
-        await initDataSource();
-
-        if (dataMode === 'sharded') {
-          const prefix = regNo.slice(0, 4);
-          const suffix = regNo.slice(4);
-          const shard = await prefetchShard(prefix);
-          if (!shard) return null;
-          return shard[suffix] || shard[regNo] || null;
-        }
-
-        if (dataMode === 'monolith' && monolithData) {
-          return monolithData[regNo] || null;
-        }
-
-        if (dataMode === 'demo') {
-          return DEMO_DATA[regNo] || null;
-        }
-
-        return null;
+        return loadPromise;
       }
 
       /* =====================================================================
-         3. UI RENDERING & INTERACTIONS
+         3. UI RENDERING & SEARCH LOGIC
          ===================================================================== */
       const searchForm = document.getElementById('searchForm');
       const regInput = document.getElementById('regInput');
       const clearBtn = document.getElementById('clearBtn');
       const searchBtn = document.getElementById('searchBtn');
-      const inlineMsg = document.getElementById('inlineMsg');
-      const resultArea = document.getElementById('resultArea');
-
-      function showInlineError(msg) {
-        inlineMsg.textContent = msg;
-        inlineMsg.classList.add('visible');
-      }
-
-      function hideInlineError() {
-        inlineMsg.textContent = '';
-        inlineMsg.classList.remove('visible');
-      }
+      const errorMsg = document.getElementById('errorMsg');
+      const resultRegion = document.getElementById('resultRegion');
 
       function escapeHtml(str) {
         return String(str)
@@ -1190,7 +1099,17 @@
           .replace(/'/g, '&#39;');
       }
 
-      function updateUrlParam(regNo) {
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.add('is-visible');
+      }
+
+      function clearError() {
+        errorMsg.textContent = '';
+        errorMsg.classList.remove('is-visible');
+      }
+
+      function syncUrl(regNo) {
         try {
           const url = new URL(window.location.href);
           if (regNo) {
@@ -1203,31 +1122,31 @@
       }
 
       function renderResult(regNo, record) {
-        resultArea.classList.remove('visible');
-        void resultArea.offsetWidth;
+        resultRegion.classList.remove('is-visible');
+        void resultRegion.offsetWidth;
 
         if (!record) {
-          resultArea.innerHTML = `
-            <div class="not-found-card">
-              <div class="not-found-icon" aria-hidden="true">
-                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          resultRegion.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path stroke-linecap="round" d="M20 20l-3.65-3.65"></path>
                 </svg>
               </div>
-              <h2 class="not-found-title">Register Number Not Found</h2>
-              <p class="not-found-text">
-                Register Number <strong>${escapeHtml(regNo)}</strong> was not found in
-                <strong>Appendix A, B, C, or D</strong>. Candidates who did not pass or qualify for exemption in any paper are not listed in the KPSC notification PDF.
-                Please double-check your 7-digit register number or cross-check directly in the
-                <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;">official source PDF</a>.
+              <h2 class="empty-title">No Record Found for ${escapeHtml(regNo)}</h2>
+              <p class="empty-desc">
+                This register number does not appear in Appendices A, B, C, or D of the indexed notification.
+                Please verify the 7-digit number or cross-check directly in the
+                <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600;">official source PDF</a>.
               </p>
-              <div class="retotal-note" style="margin-top:16px;text-align:left;">
-                <strong>Retotalling Note:</strong> Retotalling option is available only for descriptive papers online within
-                <strong>30 days of ${escapeHtml(META.date)}</strong> at <strong>Rs. 100/paper</strong>.
+              <div class="retotal-box">
+                <strong>Retotalling Note:</strong> Candidates who appeared for descriptive papers may apply for retotalling online by paying
+                <strong>Rs. 100/paper</strong> within <strong>30 days of ${escapeHtml(META.date)}</strong>.
               </div>
             </div>
           `;
-          resultArea.classList.add('visible');
+          resultRegion.classList.add('is-visible');
           return;
         }
 
@@ -1237,257 +1156,220 @@
         const appC = Array.isArray(record.x) ? record.x : [];
         const appD = Array.isArray(record.w) ? record.w : [];
 
-        let statusLabel = 'PASSED';
-        let statusClass = 'badge-emerald';
+        // Compact summary pills for header
+        const summaryPills = [];
+        summaryPills.push(`<span class="pill pill-neutral">${escapeHtml(centreName)}</span>`);
         if (appD.length > 0) {
-          statusLabel = 'WITHHELD';
-          statusClass = 'badge-red';
+          summaryPills.push('<span class="pill pill-rose">Withheld</span>');
         } else if (appA.length > 0) {
-          statusLabel = `PASSED (${appA.length} ${appA.length === 1 ? 'Subject' : 'Subjects'})`;
-          statusClass = 'badge-emerald';
-        } else if (appB.length > 0) {
-          statusLabel = 'PARTIAL PASS';
-          statusClass = 'badge-amber';
-        } else if (appC.length > 0) {
-          statusLabel = 'EXEMPTION';
-          statusClass = 'badge-amber';
+          summaryPills.push(`<span class="pill pill-emerald">${appA.length} Passed</span>`);
+        }
+        if (appB.length > 0) {
+          summaryPills.push(`<span class="pill pill-indigo">${appB.length} Partial</span>`);
+        }
+        if (appC.length > 0) {
+          summaryPills.push(`<span class="pill pill-amber">${appC.length} Exempt</span>`);
         }
 
         let sectionsHtml = '';
 
-        // Appendix-A
+        // 1. Passed Subjects (Appendix-A)
         if (appA.length > 0) {
-          let rows = '';
-          appA.forEach(([subjIdx, classCode], idx) => {
-            const subjName = SUBJECTS[subjIdx] || 'Unknown Subject';
-            const clsBadge = classCode === 1
-              ? '<span class="badge badge-emerald">First Class</span>'
-              : '<span class="badge badge-blue">Pass Class</span>';
-            rows += `
-              <tr>
-                <td class="col-sl">${idx + 1}</td>
-                <td style="font-weight:500;">${escapeHtml(subjName)}</td>
-                <td class="col-class">${clsBadge}</td>
-              </tr>
+          const items = appA.map(([subjIdx, cls], idx) => {
+            const name = SUBJECTS[subjIdx] || 'Unknown Subject';
+            const badge = cls === 1
+              ? '<span class="pill pill-emerald">First Class</span>'
+              : '<span class="pill pill-blue">Pass Class</span>';
+            return `
+              <li class="subject-row">
+                <div class="subject-left">
+                  <span class="subject-num">${String(idx + 1).padStart(2, '0')}</span>
+                  <span class="subject-name">${escapeHtml(name)}</span>
+                </div>
+                ${badge}
+              </li>
             `;
-          });
+          }).join('');
 
           sectionsHtml += `
             <div>
-              <div class="section-head">
-                <h3 class="section-title">Appendix-A: Passed Subjects</h3>
-                <span class="section-count">${appA.length} ${appA.length === 1 ? 'subject' : 'subjects'}</span>
+              <div class="block-head">
+                <h3 class="block-title">Passed Subjects (Appendix-A)</h3>
+                <span class="block-caption">${appA.length} ${appA.length === 1 ? 'subject' : 'subjects'}</span>
               </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th class="col-sl">Sl.</th>
-                      <th>Subject Name</th>
-                      <th class="col-class">Class</th>
-                    </tr>
-                  </thead>
-                  <tbody>${rows}</tbody>
-                </table>
-              </div>
+              <ul class="subject-list">${items}</ul>
             </div>
           `;
         }
 
-        // Appendix-B
+        // 2. Partial Pass / Graduate Exemption (Appendix-B)
         if (appB.length > 0) {
-          let items = '';
-          appB.forEach(([subjIdx, note]) => {
-            const subjName = SUBJECTS[subjIdx] || 'Subject';
-            items += `
-              <div class="note-item">
-                <span class="note-subject">${escapeHtml(subjName)}</span>
-                <span class="badge badge-amber">${escapeHtml(note)}</span>
-              </div>
+          const items = appB.map(([subjIdx, detail]) => {
+            const name = SUBJECTS[subjIdx] || 'Subject';
+            return `
+              <li class="subject-row row-indigo">
+                <span class="subject-name">${escapeHtml(name)}</span>
+                <span class="pill pill-indigo">${escapeHtml(detail)}</span>
+              </li>
             `;
-          });
+          }).join('');
+
           sectionsHtml += `
             <div>
-              <div class="section-head">
-                <h3 class="section-title">Appendix-B: Partial Pass / Graduate Exemption</h3>
+              <div class="block-head">
+                <h3 class="block-title">Partial Pass / Graduate Exemption (Appendix-B)</h3>
+                <span class="block-caption">${appB.length} ${appB.length === 1 ? 'entry' : 'entries'}</span>
               </div>
-              <div class="note-list">${items}</div>
+              <ul class="subject-list">${items}</ul>
             </div>
           `;
         }
 
-        // Appendix-C
+        // 3. Paper-wise Exemptions (Appendix-C)
         if (appC.length > 0) {
-          let items = '';
-          appC.forEach(([subjIdx, note]) => {
-            const subjName = SUBJECTS[subjIdx] || 'Subject';
-            items += `
-              <div class="note-item">
-                <span class="note-subject">${escapeHtml(subjName)}</span>
-                <span class="badge badge-amber">${escapeHtml(note)}</span>
-              </div>
+          const items = appC.map(([subjIdx, detail]) => {
+            const name = SUBJECTS[subjIdx] || 'Subject';
+            return `
+              <li class="subject-row row-amber">
+                <span class="subject-name">${escapeHtml(name)}</span>
+                <span class="pill pill-amber">${escapeHtml(detail)}</span>
+              </li>
             `;
-          });
+          }).join('');
+
           sectionsHtml += `
             <div>
-              <div class="section-head">
-                <h3 class="section-title">Appendix-C: Paper-wise Exemptions (Valid for 2 Years)</h3>
+              <div class="block-head">
+                <h3 class="block-title">Paper-wise Exemptions (Appendix-C)</h3>
+                <span class="block-caption">Valid subject to passing as a whole within 2 years</span>
               </div>
-              <div class="note-list">${items}</div>
+              <ul class="subject-list">${items}</ul>
             </div>
           `;
         }
 
-        // Appendix-D
+        // 4. Withheld / Cancelled (Appendix-D)
         if (appD.length > 0) {
-          let alerts = '';
-          appD.forEach((reason) => {
-            alerts += `
-              <div class="withheld-box" role="alert">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                </svg>
-                <span>${escapeHtml(reason)}</span>
-              </div>
-            `;
-          });
+          const alerts = appD.map((reason) => `
+            <div class="withheld-alert" role="alert">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px;" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.25"></circle>
+                <path stroke-linecap="round" d="M12 8v4.5m0 3h.01"></path>
+              </svg>
+              <span>${escapeHtml(reason)}</span>
+            </div>
+          `).join('');
+
           sectionsHtml += `
             <div>
-              <div class="section-head">
-                <h3 class="section-title" style="color:var(--red-text);">Appendix-D: Withheld / Cancelled Notice</h3>
+              <div class="block-head">
+                <h3 class="block-title" style="color:var(--rose-ink);">Withheld / Cancelled (Appendix-D)</h3>
               </div>
-              <div class="note-list">${alerts}</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">${alerts}</div>
             </div>
           `;
         }
 
-        resultArea.innerHTML = `
+        resultRegion.innerHTML = `
           <article class="result-card">
-            <div class="result-header">
-              <div>
-                <div class="reg-label">Candidate Register Number</div>
-                <div class="reg-value">${escapeHtml(regNo)}</div>
-                <div class="centre-text">Exam Centre: <strong>${escapeHtml(centreName)}</strong></div>
+            <div class="result-head">
+              <div class="reg-meta">
+                <span class="reg-kicker">Register Number</span>
+                <span class="reg-number-display">${escapeHtml(regNo)}</span>
               </div>
-              <span class="badge ${statusClass}">${escapeHtml(statusLabel)}</span>
+              <div class="head-badges">${summaryPills.join('')}</div>
             </div>
-
             <div class="result-body">
               ${sectionsHtml}
-
-              <div class="no-print verify-reminder">
-                <strong>Unofficial Summary:</strong> Please cross-check this result against the
-                <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener">Official Source PDF</a>
+              <div class="inline-verify">
+                Unofficial result lookup. Please cross-check against the
+                <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener">official KPSC notification PDF</a>
                 for final confirmation.
-              </div>
-
-              <div class="retotal-note">
-                <strong>Retotalling Note:</strong> Retotalling option is available only for descriptive papers online within
-                <strong>30 days of ${escapeHtml(META.date)}</strong> at <strong>Rs. 100/paper</strong>.
-              </div>
-
-              <div class="no-print action-bar">
-                <button type="button" class="btn-primary" onclick="window.print()">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
-                  </svg>
-                  Print Result Slip
-                </button>
-                <button type="button" class="btn-secondary" id="checkAnotherBtn">
-                  Check Another
-                </button>
               </div>
             </div>
           </article>
         `;
 
-        resultArea.classList.add('visible');
-
-        const anotherBtn = document.getElementById('checkAnotherBtn');
-        if (anotherBtn) {
-          anotherBtn.addEventListener('click', resetSearch);
-        }
+        resultRegion.classList.add('is-visible');
       }
 
-      async function executeSearch(rawVal) {
+      async function handleSearch(rawVal) {
         const cleaned = String(rawVal || '').replace(/\D/g, '').slice(0, 7);
         regInput.value = cleaned;
-        clearBtn.classList.toggle('visible', cleaned.length > 0);
+        clearBtn.classList.toggle('is-visible', cleaned.length > 0);
 
         if (cleaned.length !== 7) {
-          showInlineError('Please enter a valid 7-digit Register Number (e.g., 1722062).');
+          showError('Please enter a valid 7-digit register number (e.g., 1722062).');
           regInput.focus();
           return;
         }
 
-        hideInlineError();
-        updateUrlParam(cleaned);
+        clearError();
+        syncUrl(cleaned);
 
-        const prevLabel = searchBtn.textContent;
-        searchBtn.disabled = true;
-        searchBtn.textContent = 'Checking...';
-
-        try {
-          const record = await lookupCandidate(cleaned);
-          renderResult(cleaned, record);
-        } finally {
-          searchBtn.disabled = false;
-          searchBtn.textContent = prevLabel;
+        // If results.json is still downloading, await the active promise seamlessly
+        if (!recordsMap) {
+          searchBtn.disabled = true;
+          searchBtn.textContent = 'Loading…';
+          try {
+            await loadDatabase();
+          } finally {
+            searchBtn.disabled = false;
+            searchBtn.textContent = 'Search';
+          }
         }
+
+        const record = recordsMap ? recordsMap[cleaned] || null : null;
+        renderResult(cleaned, record);
       }
 
       function resetSearch() {
         regInput.value = '';
-        clearBtn.classList.remove('visible');
-        hideInlineError();
-        resultArea.classList.remove('visible');
-        resultArea.innerHTML = '';
-        updateUrlParam('');
+        clearBtn.classList.remove('is-visible');
+        clearError();
+        resultRegion.classList.remove('is-visible');
+        resultRegion.innerHTML = '';
+        syncUrl('');
         regInput.focus();
       }
 
       /* =====================================================================
-         4. EVENT LISTENERS & NON-BLOCKING INITIALIZATION
+         4. EVENT LISTENERS & INSTANT BOOTSTRAP
          ===================================================================== */
       regInput.addEventListener('input', () => {
         const digits = regInput.value.replace(/\D/g, '').slice(0, 7);
         if (regInput.value !== digits) {
           regInput.value = digits;
         }
-        clearBtn.classList.toggle('visible', digits.length > 0);
-        hideInlineError();
-
-        // Predictive prefetch as soon as 4+ digits are entered
-        if (digits.length >= 4 && dataMode === 'sharded') {
-          prefetchShard(digits.slice(0, 4));
-        }
+        clearBtn.classList.toggle('is-visible', digits.length > 0);
+        clearError();
       });
 
       clearBtn.addEventListener('click', resetSearch);
 
       searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        executeSearch(regInput.value);
+        handleSearch(regInput.value);
       });
 
-      sampleChips.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-reg]');
-        if (!btn) return;
-        executeSearch(btn.getAttribute('data-reg'));
+      sampleRow.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-reg]');
+        if (!chip) return;
+        handleSearch(chip.getAttribute('data-reg'));
       });
 
-      // Kick off non-blocking background data load immediately
-      initDataSource();
+      // Start non-blocking fetch immediately
+      loadDatabase();
 
-      // Auto-load result if ?reg=1722062 is present in URL
+      // Support shareable ?reg=1722062 links on load
       window.addEventListener('DOMContentLoaded', () => {
         try {
           const params = new URLSearchParams(window.location.search);
-          const regParam = params.get('reg');
-          if (regParam) {
-            const cleaned = regParam.replace(/\D/g, '').slice(0, 7);
-            if (cleaned.length === 7) {
-              executeSearch(cleaned);
+          const reg = params.get('reg');
+          if (reg) {
+            const digits = reg.replace(/\D/g, '').slice(0, 7);
+            if (digits.length === 7) {
+              handleSearch(digits);
             }
           }
         } catch (_) {}
