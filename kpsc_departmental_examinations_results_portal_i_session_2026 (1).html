@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPSC Departmental Examinations Results (I-Session 2026)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            kpsc: {
+              navy: '#1E3A8A',
+              navyHover: '#172E6E',
+              slate: '#0F172A',
+              border: '#E2E8F0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base styling */
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth fade-in for result cards */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    /* Print-only elements hidden on screen */
+    .print-only {
+      display: none;
+    }
+
+    /* Strict A4 Portrait Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11pt !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .print-card {
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      /* Ensure badge colors print cleanly */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-900">
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all">
+    <span id="toastMessage">Copied to clipboard</span>
+  </div>
+
+  <!-- Main Centered Container -->
+  <main class="print-container flex-1 w-full max-w-[720px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- Official Portal Header -->
+    <header class="text-center pb-6 border-b border-slate-200">
+      <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-kpsc-navy mb-3 border border-blue-100">
+        <!-- Dignified Emblem Icon -->
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+        </svg>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+        Karnataka Public Service Commission
+      </h1>
+      <p class="mt-1 text-sm sm:text-base font-medium text-kpsc-navy">
+        Departmental Examinations (I-Session 2026) — Provisional Result Finder
+      </p>
+      <p class="mt-1.5 text-xs text-slate-500">
+        Notification No. PSC 521 DE/26-27/466 &nbsp;|&nbsp; Dated: 21/11/2026 &nbsp;|&nbsp; Held: July &amp; Aug 2026
+      </p>
+
+      <!-- Database Status Badge -->
+      <div class="no-print mt-3.5 flex justify-center">
+        <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 border border-slate-200">
+          <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="dbStatusText">Loading database...</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Subtle Missing results.json Banner (shown only if results.json not found) -->
+    <div id="demoNoticeBanner" class="no-print hidden mt-4 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs sm:text-sm text-amber-900 flex items-start gap-2">
+      <svg class="w-4 h-4 text-amber-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span><strong>Preview Mode:</strong> <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">results.json</code> was not found. Using 4 sample records.</span>
+    </div>
+
+    <!-- Search Card -->
+    <section class="no-print mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+      <form id="searchForm" onsubmit="handleSearch(event)" class="space-y-3">
+        <label for="regInput" class="block text-sm font-semibold text-slate-800">
+          Candidate Register Number
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input
+              id="regInput"
+              type="text"
+              inputmode="numeric"
+              maxlength="10"
+              autocomplete="off"
+              placeholder="Enter 7-digit Register Number (e.g., 1722062)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:border-kpsc-navy focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
+            />
+            <!-- Quick Clear Button -->
+            <button
+              type="button"
+              id="clearBtn"
+              onclick="clearSearch()"
+              title="Clear input"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <button
+            type="submit"
+            class="shrink-0 rounded-xl bg-kpsc-navy px-6 py-3 text-sm sm:text-base font-semibold text-white hover:bg-kpsc-navyHover active:scale-[0.99] transition shadow-sm"
+          >
+            Check Result
+          </button>
+        </div>
+        <!-- Quick Sample Chips (Visible in Demo Mode) -->
+        <div id="sampleChips" class="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-slate-500">
+          <span>Try sample:</span>
+          <button type="button" onclick="quickLookup('1722062')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1722062</button>
+          <button type="button" onclick="quickLookup('1722008')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1722008</button>
+          <button type="button" onclick="quickLookup('1722082')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1722082</button>
+          <button type="button" onclick="quickLookup('1700727')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1700727</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Result Display Container -->
+    <section id="resultArea" class="mt-6 hidden animate-fade-in">
+      <!-- Dynamically populated by JS -->
+    </section>
+
+    <!-- Print-Only Official Disclaimer -->
+    <div class="print-only mt-8 pt-4 border-t border-slate-300 text-xs text-slate-600 leading-relaxed">
+      <p class="font-semibold text-slate-800 mb-1">Provisional Result Verification Disclaimer:</p>
+      <p>
+        This result slip is generated from the KPSC Departmental Examinations (I-Session 2026) Provisional Result Notification
+        (No. PSC 521 DE/26-27/466, Dated: 21/11/2026). While every effort is made to ensure accuracy, candidates are advised to
+        verify their register numbers against the official PDF published by the Karnataka Public Service Commission.
+        Retotalling option is available only for descriptive papers by paying Rs. 100/paper online within 30 days of publication.
+      </p>
+      <p class="mt-3 pt-2 border-t border-slate-200 text-center text-[11px] font-medium text-slate-500">
+        Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="no-print w-full border-t border-slate-200 bg-slate-50/70 py-6 px-4 mt-auto">
+    <div class="max-w-[720px] mx-auto flex flex-col items-center text-center">
+      <p class="text-sm font-semibold text-slate-800">
+        Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Built-in Demo Dataset (compact schema) so the app works immediately in preview mode.
+     * Schema:
+     *  meta: { title, notification, date, pages, totalCandidates, centresCount, generatedAt, isDemo }
+     *  c: [centreNames]
+     *  s: [subjectNames]
+     *  d: {
+     *    "REG_NO": {
+     *      c: centreIndex,
+     *      a: [[subjectIndex, 1|2]],           // Appendix A: 1 = FIRST CLASS, 2 = PASS CLASS
+     *      b: [[subjectIndex, "detail text"]], // Appendix B: Passed in certain papers / exemption
+     *      x: [[subjectIndex, "detail text"]], // Appendix C: Paper-wise exemptions (2 yrs)
+     *      w: ["exact official remark"]        // Appendix D: Withheld / Cancelled
+     *    }
+     *  }
+     */
+    const DEMO_DB = {
+      meta: {
+        title: 'KPSC Departmental Examinations (I-Session 2026)',
+        notification: 'No. PSC 521 DE/26-27/466',
+        date: '21/11/2026',
+        pages: 313,
+        totalCandidates: 4,
+        centresCount: 2,
+        generatedAt: '2026-11-21T00:00:00.000Z',
+        isDemo: true
+      },
+      c: ['MANDYA', 'BENGALURU'],
+      s: [
+        'GENERAL LAW PART - I',
+        'GENERAL LAW PART - II',
+        'ACCOUNTS HIGHER',
+        'ACCOUNTS LOWER',
+        'COMMERCIAL TAXES PART - I (HIGHER)',
+        'COMMERCIAL TAXES PART - II (LOWER)',
+        'S. A. S. PART - I',
+        'S. A. S. PART - II',
+        'S. A. S. PART - III'
+      ],
+      d: {
+        '1722062': {
+          c: 0,
+          a: [
+            [0, 1], // GENERAL LAW PART - I (First Class)
+            [1, 1], // GENERAL LAW PART - II (First Class)
+            [2, 1]  // ACCOUNTS HIGHER (First Class)
+          ]
+        },
+        '1722008': {
+          c: 0,
+          a: [
+            [3, 2], // ACCOUNTS LOWER (Pass Class)
+            [0, 1], // GENERAL LAW PART - I (First Class)
+            [1, 2], // GENERAL LAW PART - II (Pass Class)
+            [2, 2], // ACCOUNTS HIGHER (Pass Class)
+            [4, 1], // COMMERCIAL TAXES PART - I (HIGHER) (First Class)
+            [5, 2]  // COMMERCIAL TAXES PART - II (LOWER) (Pass Class)
+          ]
+        },
+        '1722082': {
+          c: 0,
+          a: [
+            [7, 2]  // S. A. S. PART - II (Pass Class)
+          ],
+          b: [
+            [8, 'Passed in Paper-2 to 5']
+          ],
+          x: [
+            [6, 'Exemption in Paper 1']
+          ]
+        },
+        '1700727': {
+          c: 1,
+          w: [
+            'WITH-HELD AS PER EFILE: KPSCKA/DEBR/DEFL/15/2026-DEPT EXAM (COMP NO:365389) DT:13-10-2026'
+          ]
+        }
+      }
+    };
+
+    // Active in-memory database
+    let activeDB = null;
+
+    // DOM references
+    const regInput = document.getElementById('regInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultArea = document.getElementById('resultArea');
+    const dbStatusDot = document.getElementById('dbStatusDot');
+    const dbStatusText = document.getElementById('dbStatusText');
+    const demoNoticeBanner = document.getElementById('demoNoticeBanner');
+    const sampleChips = document.getElementById('sampleChips');
+
+    // =========================================================================
+    // INITIALIZATION: Load ./results.json (CDN-cached) with Demo Fallback
+    // =========================================================================
+    async function initApp() {
+      // Input clear button visibility
+      regInput.addEventListener('input', () => {
+        clearBtn.classList.toggle('hidden', regInput.value.trim().length === 0);
+      });
+
+      // Attempt to fetch static ./results.json
+      try {
+        const response = await fetch('./results.json', { cache: 'default' });
+        if (!response.ok) throw new Error('results.json not found');
+        const json = await response.json();
+        if (!json || !json.d || !json.c || !json.s) {
+          throw new Error('Invalid results.json schema');
+        }
+        setDatabase(json, false);
+      } catch (err) {
+        // Fallback to built-in demo dataset
+        setDatabase(DEMO_DB, true);
+      }
+
+      // Check URL query parameters (?reg=1722062 or ?admin=1)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+      // Check URL query parameters (?reg=1722062)
+      const params = new URLSearchParams(window.location.search);
+      const regParam = params.get('reg');
+      if (regParam) {
+        const cleaned = regParam.replace(/\D/g, '').slice(0, 10);
+        if (cleaned) {
+          regInput.value = cleaned;
+          clearBtn.classList.remove('hidden');
+          lookupAndRender(cleaned);
+        }
+      }
+    }
+
+    /**
+     * Activates a database (either fetched results.json, parsed PDF, or Demo DB)
+     */
+    function setDatabase(db, isDemo) {
+      activeDB = db;
+      const totalCandidates = db.meta?.totalCandidates || Object.keys(db.d).length;
+      const centresCount = db.meta?.centresCount || db.c.length;
+
+      if (isDemo) {
+        dbStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        dbStatusText.textContent = `Demo Data Loaded (${totalCandidates} sample records)`;
+        demoNoticeBanner.classList.remove('hidden');
+        sampleChips.classList.remove('hidden');
+      } else {
+        dbStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        dbStatusText.textContent = `Full Database Loaded (${totalCandidates.toLocaleString()} candidates across ${centresCount} centres)`;
+        demoNoticeBanner.classList.add('hidden');
+        sampleChips.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // SEARCH & O(1) LOOKUP
+    // =========================================================================
+    function handleSearch(e) {
+      e.preventDefault();
+      const raw = regInput.value.trim();
+      const cleaned = raw.replace(/\D/g, '');
+      if (!cleaned) {
+        showToast('Please enter a valid 7-digit Register Number');
+        regInput.focus();
+        return;
+      }
+      regInput.value = cleaned;
+      clearBtn.classList.remove('hidden');
+
+      // Update URL without reloading for easy sharing
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('reg', cleaned);
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
+
+      lookupAndRender(cleaned);
+    }
+
+    function quickLookup(regNo) {
+      regInput.value = regNo;
+      clearBtn.classList.remove('hidden');
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('reg', regNo);
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
+      lookupAndRender(regNo);
+    }
+
+    function clearSearch() {
+      regInput.value = '';
+      clearBtn.classList.add('hidden');
+      resultArea.classList.add('hidden');
+      resultArea.innerHTML = '';
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('reg');
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
+      regInput.focus();
+    }
+
+    /**
+     * Performs O(1) dictionary lookup and renders the result card
+     */
+    function lookupAndRender(regNo) {
+      if (!activeDB) return;
+      const record = activeDB.d[regNo];
+
+      resultArea.classList.remove('hidden');
+      // Re-trigger fade animation
+      resultArea.classList.remove('animate-fade-in');
+      void resultArea.offsetWidth;
+      resultArea.classList.add('animate-fade-in');
+
+      if (!record) {
+        renderNotFound(regNo);
+        return;
+      }
+
+      const centreName = activeDB.c[record.c] || 'UNKNOWN';
+      const appA = record.a || [];
+      const appB = record.b || [];
+      const appC = record.x || [];
+      const appD = record.w || [];
+
+      // Determine overall status pill
+      let statusLabel = 'RESULT FOUND';
+      let statusClass = 'bg-slate-100 text-slate-800 border-slate-200';
+      if (appD.length > 0) {
+        statusLabel = 'WITHHELD / CANCELLED';
+        statusClass = 'bg-red-50 text-red-700 border-red-200';
+      } else if (appA.length > 0) {
+        statusLabel = `PASSED — ${appA.length} ${appA.length === 1 ? 'Subject' : 'Subjects'}`;
+        statusClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      } else if (appB.length > 0 || appC.length > 0) {
+        statusLabel = 'EXEMPTION / PARTIAL';
+        statusClass = 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+
+      let html = `
+        <div class="print-card rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <!-- Candidate Summary Header -->
+          <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-medium uppercase tracking-wider text-slate-500">Register Number</div>
+              <div class="text-2xl font-bold tracking-tight text-slate-900 font-mono">${escapeHtml(regNo)}</div>
+              <div class="mt-0.5 text-sm text-slate-600">
+                Exam Centre: <span class="font-semibold text-slate-900">${escapeHtml(centreName)}</span>
+              </div>
+            </div>
+            <div class="self-start sm:self-center">
+              <span class="inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-bold tracking-wide ${statusClass}">
+                ${escapeHtml(statusLabel)}
+              </span>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-6">
+      `;
+
+      // Section 1: Appendix A — Passed Subjects
+      if (appA.length > 0) {
+        html += `
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-slate-900">Appendix A — Passed Subjects</h3>
+              <span class="text-xs text-slate-500">${appA.length} ${appA.length === 1 ? 'subject' : 'subjects'}</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    <th class="py-2.5 px-3.5 w-14">Sl.</th>
+                    <th class="py-2.5 px-3.5">Subject Name</th>
+                    <th class="py-2.5 px-3.5 text-right w-36">Class</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+        `;
+        appA.forEach(([subjIdx, clsCode], idx) => {
+          const subjName = activeDB.s[subjIdx] || 'Unknown Subject';
+          const isFirst = clsCode === 1;
+          const badge = isFirst
+            ? `<span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">FIRST CLASS</span>`
+            : `<span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-semibold text-blue-700">PASS CLASS</span>`;
+          html += `
+            <tr class="hover:bg-slate-50/60">
+              <td class="py-2.5 px-3.5 text-slate-500 font-mono text-xs">${idx + 1}</td>
+              <td class="py-2.5 px-3.5 font-medium text-slate-900">${escapeHtml(subjName)}</td>
+              <td class="py-2.5 px-3.5 text-right whitespace-nowrap">${badge}</td>
+            </tr>
+          `;
+        });
+        html += `
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // Section 2: Appendix B — Passed in Certain Papers / Law & Commerce Exemption
+      if (appB.length > 0) {
+        html += `
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 mb-2.5">Appendix B — Passed in Certain Papers / Exemption</h3>
+            <div class="space-y-2">
+        `;
+        appB.forEach(([subjIdx, detail]) => {
+          const subjName = activeDB.s[subjIdx] || 'Subject';
+          html += `
+            <div class="rounded-xl border border-amber-200 bg-amber-50/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-slate-900">${escapeHtml(subjName)}</span>
+              <span class="inline-flex self-start sm:self-center items-center rounded-full bg-amber-100 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                ${escapeHtml(detail)}
+              </span>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      }
+
+      // Section 3: Appendix C — Paper-wise Exemptions (Valid for 2 Years)
+      if (appC.length > 0) {
+        html += `
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 mb-2.5">Appendix C — Paper-wise Exemptions (Valid for 2 Years)</h3>
+            <div class="space-y-2">
+        `;
+        appC.forEach(([subjIdx, detail]) => {
+          const subjName = activeDB.s[subjIdx] || 'Subject';
+          html += `
+            <div class="rounded-xl border border-amber-200 bg-amber-50/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-slate-900">${escapeHtml(subjName)}</span>
+              <span class="inline-flex self-start sm:self-center items-center rounded-full bg-amber-100 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                ${escapeHtml(detail)}
+              </span>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      }
+
+      // Section 4: Appendix D — Withheld / Cancelled
+      if (appD.length > 0) {
+        html += `
+          <div>
+            <h3 class="text-sm font-bold text-red-800 mb-2.5">Appendix D — Withheld / Cancelled</h3>
+            <div class="rounded-xl border border-red-200 bg-red-50 p-4 space-y-2">
+        `;
+        appD.forEach((reason) => {
+          html += `
+            <div class="flex items-start gap-2.5 text-sm text-red-900">
+              <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <span class="font-medium break-words">${escapeHtml(reason)}</span>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      }
+
+      // Action Buttons (Hidden on Print)
+      html += `
+            <div class="no-print pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onclick="window.print()"
+                class="inline-flex items-center gap-2 rounded-xl bg-kpsc-navy px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-kpsc-navyHover transition shadow-sm"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                </svg>
+                Print / Save A4 Slip
+              </button>
+              <button
+                type="button"
+                onclick="copyShareLink('${escapeHtml(regNo)}')"
+                class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                </svg>
+                Copy Share Link
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      resultArea.innerHTML = html;
+    }
+
+    /**
+     * Renders a polite Not Found card with official KPSC retotalling note
+     */
+    function renderNotFound(regNo) {
+      resultArea.innerHTML = `
+        <div class="print-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm text-center">
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 text-slate-500 mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Register Number Not Found</h3>
+          <p class="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">
+            Register Number <span class="font-mono font-semibold text-slate-900">${escapeHtml(regNo)}</span> was not found in
+            <strong>Appendix A, B, C, or D</strong> of the currently loaded dataset.
+          </p>
+          <div class="mt-5 rounded-xl bg-slate-50 border border-slate-200 p-4 text-left text-xs text-slate-600 leading-relaxed">
+            <strong class="text-slate-800">Official KPSC Retotalling Note:</strong>
+            Retotalling option is available only for descriptive papers. Candidates who wish to apply may do so by paying
+            <strong>Rs. 100/paper</strong> through Online within <strong>30 days</strong> of publication of this notification
+            (Dated: 21/11/2026).
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // CLIPBOARD & TOAST HELPERS (Iframe-safe, no alert())
+    // =========================================================================
+    function copyShareLink(regNo) {
+      let shareUrl = window.location.href;
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('reg', regNo);
+        shareUrl = url.toString();
+      } catch (_) {}
+
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Shareable result link copied!');
+      } catch (_) {
+        showToast('Unable to copy link automatically.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
