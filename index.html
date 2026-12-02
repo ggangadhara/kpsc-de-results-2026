@@ -3,65 +3,663 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KPSC Departmental Examinations Results (I-Session 2026)</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-          },
-          colors: {
-            kpsc: {
-              navy: '#1E3A8A',
-              navyHover: '#172E6E',
-              slate: '#0F172A',
-              border: '#E2E8F0',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <title>KPSC Departmental Examinations (I-Session 2026) — Provisional Result Finder</title>
   <style>
-    /* Base styling */
-    body {
-      background-color: #FFFFFF;
-      color: #0F172A;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-font-smoothing: antialiased;
+    /* =========================================================================
+       MINIMALIST INSTITUTIONAL THEME (ZERO EXTERNAL DEPENDENCIES, 0ms RENDER)
+       ========================================================================= */
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --primary: #1e3a8a;
+      --primary-hover: #172e6e;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --emerald-bg: #ecfdf5;
+      --emerald-text: #047857;
+      --emerald-border: #a7f3d0;
+      --blue-bg: #eff6ff;
+      --blue-text: #1d4ed8;
+      --blue-border: #bfdbfe;
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --amber-border: #fde68a;
+      --red-bg: #fef2f2;
+      --red-text: #b91c1c;
+      --red-border: #fecaca;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
 
-    /* Smooth fade-in for result cards */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+      flex: 1;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 40px 24px 48px;
+      }
+    }
+
+    /* Official Header */
+    .portal-header {
+      text-align: center;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      margin-bottom: 12px;
+    }
+
+    .portal-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    @media (min-width: 640px) {
+      .portal-title {
+        font-size: 1.5rem;
+      }
+    }
+
+    .portal-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .portal-meta {
+      margin: 6px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill-wrap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #10b981;
+      flex-shrink: 0;
+    }
+
+    /* Preview Notice Banner (hidden unless both data/manifest.json & results.json fail) */
+    .preview-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 0.82rem;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .preview-banner.visible {
+      display: flex;
+    }
+
+    /* Search Card */
+    .search-card {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 640px) {
+      .search-card {
+        padding: 24px;
+      }
+    }
+
+    .search-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .search-row {
+        flex-direction: row;
+      }
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .reg-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px; /* Prevents mobile iOS/Android auto-zoom */
+      font-weight: 500;
+      color: var(--text-main);
+      background-color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 40px 12px 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .reg-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .reg-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    .clear-btn {
+      display: none;
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .clear-btn:hover {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 22px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-muted);
+    }
+
+    .sample-chips {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sample-chips.visible {
+      display: flex;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* Inline Validation Message */
+    .inline-msg {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--red-text);
+      font-weight: 500;
+    }
+
+    .inline-msg.visible {
+      display: block;
+    }
+
+    /* Result Container */
+    .result-area {
+      display: none;
+      margin-top: 22px;
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    .result-area.visible {
+      display: block;
+    }
+
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-in {
-      animation: fadeIn 0.22s ease-out forwards;
+
+    .result-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: #ffffff;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
     }
 
-    /* Print-only elements hidden on screen */
+    .result-header {
+      padding: 18px 20px;
+      background-color: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reg-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .reg-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.2;
+    }
+
+    .centre-text {
+      margin-top: 2px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .centre-text strong {
+      color: var(--text-main);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-emerald {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+
+    .badge-blue {
+      background-color: var(--blue-bg);
+      color: var(--blue-text);
+      border-color: var(--blue-border);
+    }
+
+    .badge-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .badge-red {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .result-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      background-color: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      font-size: 0.875rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-sl {
+      width: 46px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .col-class {
+      text-align: right;
+      width: 126px;
+      white-space: nowrap;
+    }
+
+    /* Note Items (Appendix B & C) */
+    .note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .note-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+    }
+
+    .note-subject {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Withheld Alert (Appendix D) */
+    .withheld-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      word-break: break-word;
+    }
+
+    /* Retotalling Note */
+    .retotal-note {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .retotal-note strong {
+      color: var(--text-main);
+    }
+
+    /* Action Bar */
+    .action-bar {
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Not Found Card */
+    .not-found-card {
+      padding: 28px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background-color: #ffffff;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+
+    .not-found-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--surface-muted);
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .not-found-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .not-found-text {
+      margin: 8px auto 0;
+      max-width: 460px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Print-Only Disclaimer */
     .print-only {
       display: none;
     }
 
-    /* Strict A4 Portrait Print Styling */
+    /* Minimalist Footer */
+    .portal-footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      padding: 20px 16px;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .footer-credit {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Strict Single-Page A4 Portrait Print Styling */
     @media print {
       @page {
         size: A4 portrait;
         margin: 12mm;
       }
       body {
-        background: #FFFFFF !important;
-        color: #0F172A !important;
-        font-size: 11pt !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10.5pt !important;
       }
       .no-print {
         display: none !important;
@@ -69,19 +667,33 @@
       .print-only {
         display: block !important;
       }
-      .print-container {
+      .container {
         max-width: 100% !important;
         padding: 0 !important;
         margin: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
       }
-      .print-card {
-        border: 1px solid #CBD5E1 !important;
+      .result-card {
+        border: 1px solid #cbd5e1 !important;
         box-shadow: none !important;
         break-inside: avoid;
       }
-      /* Ensure badge colors print cleanly */
+      .print-footer-block {
+        margin-top: 20px;
+        padding-top: 12px;
+        border-top: 1px solid #cbd5e1;
+        font-size: 8.5pt;
+        color: #475569;
+        line-height: 1.45;
+      }
+      .print-credit {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid #e2e8f0;
+        text-align: center;
+        font-size: 8.5pt;
+        font-weight: 600;
+        color: #334155;
+      }
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -89,604 +701,655 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-slate-900">
+<body>
 
-  <!-- Toast Notification (replaces alert()) -->
-  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all">
-    <span id="toastMessage">Copied to clipboard</span>
-  </div>
-
-  <!-- Main Centered Container -->
-  <main class="print-container flex-1 w-full max-w-[720px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
-
+  <main class="container">
     <!-- Official Portal Header -->
-    <header class="text-center pb-6 border-b border-slate-200">
-      <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-kpsc-navy mb-3 border border-blue-100">
-        <!-- Dignified Emblem Icon -->
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+    <header class="portal-header">
+      <div class="emblem" aria-hidden="true">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
         </svg>
       </div>
-      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-        Karnataka Public Service Commission
-      </h1>
-      <p class="mt-1 text-sm sm:text-base font-medium text-kpsc-navy">
-        Departmental Examinations (I-Session 2026) — Provisional Result Finder
-      </p>
-      <p class="mt-1.5 text-xs text-slate-500">
-        Notification No. PSC 521 DE/26-27/466 &nbsp;|&nbsp; Dated: 21/11/2026 &nbsp;|&nbsp; Held: July &amp; Aug 2026
-      </p>
+      <h1 class="portal-title">Karnataka Public Service Commission</h1>
+      <p class="portal-subtitle">Departmental Examinations (I-Session 2026) — Provisional Result Finder</p>
+      <p class="portal-meta">Notification No. PSC 521 DE/26-27/466 &nbsp;|&nbsp; Dated: 21/11/2026 &nbsp;|&nbsp; Held: July &amp; Aug 2026</p>
 
-      <!-- Database Status Badge -->
-      <div class="no-print mt-3.5 flex justify-center">
-        <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 border border-slate-200">
-          <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="dbStatusText">Loading database...</span>
+      <div class="no-print status-pill-wrap">
+        <span class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>13,038 candidates across 31 centres &bull; Instant Search</span>
         </span>
       </div>
     </header>
 
-    <!-- Subtle Missing results.json Banner (shown only if results.json not found) -->
-    <div id="demoNoticeBanner" class="no-print hidden mt-4 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs sm:text-sm text-amber-900 flex items-start gap-2">
-      <svg class="w-4 h-4 text-amber-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <!-- Offline Preview Notice (only shown if both data/manifest.json & results.json are unavailable) -->
+    <div id="previewBanner" class="no-print preview-banner" role="status">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-      <span><strong>Preview Mode:</strong> <code class="font-mono text-xs bg-amber-100 px-1 py-0.5 rounded">results.json</code> was not found. Using 4 sample records.</span>
+      <span><strong>Offline Preview Mode:</strong> Result database files were not found. Showing 4 sample records for demonstration.</span>
     </div>
 
     <!-- Search Card -->
-    <section class="no-print mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
-      <form id="searchForm" onsubmit="handleSearch(event)" class="space-y-3">
-        <label for="regInput" class="block text-sm font-semibold text-slate-800">
-          Candidate Register Number
-        </label>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
+    <section class="no-print search-card" aria-label="Result Search">
+      <form id="searchForm" novalidate>
+        <label for="regInput" class="search-label">Candidate Register Number</label>
+        <div class="search-row">
+          <div class="input-wrap">
             <input
               id="regInput"
+              class="reg-input"
               type="text"
               inputmode="numeric"
-              maxlength="10"
+              pattern="[0-9]*"
+              maxlength="7"
               autocomplete="off"
-              placeholder="Enter 7-digit Register Number (e.g., 1722062)"
-              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:border-kpsc-navy focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
+              placeholder="Enter 7-digit Reg. No. (e.g., 1722062)"
+              aria-label="Enter 7-digit Register Number"
             />
-            <!-- Quick Clear Button -->
             <button
               type="button"
               id="clearBtn"
-              onclick="clearSearch()"
+              class="clear-btn"
               title="Clear input"
-              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              aria-label="Clear register number"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
-          <button
-            type="submit"
-            class="shrink-0 rounded-xl bg-kpsc-navy px-6 py-3 text-sm sm:text-base font-semibold text-white hover:bg-kpsc-navyHover active:scale-[0.99] transition shadow-sm"
-          >
-            Check Result
-          </button>
+          <button type="submit" id="searchBtn" class="btn-primary">Check Result</button>
         </div>
-        <!-- Quick Sample Chips (Visible in Demo Mode) -->
-        <div id="sampleChips" class="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-slate-500">
+        <div id="inlineMsg" class="inline-msg" role="alert"></div>
+        <div id="sampleChips" class="sample-chips">
           <span>Try sample:</span>
-          <button type="button" onclick="quickLookup('1722062')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1722062</button>
-          <button type="button" onclick="quickLookup('1722008')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1722008</button>
-          <button type="button" onclick="quickLookup('1722082')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1722082</button>
-          <button type="button" onclick="quickLookup('1700727')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 font-mono text-slate-700 transition">1700727</button>
+          <button type="button" class="chip-btn" data-reg="1722062">1722062</button>
+          <button type="button" class="chip-btn" data-reg="1700061">1700061</button>
+          <button type="button" class="chip-btn" data-reg="1700002">1700002</button>
+          <button type="button" class="chip-btn" data-reg="1700727">1700727</button>
         </div>
       </form>
     </section>
 
     <!-- Result Display Container -->
-    <section id="resultArea" class="mt-6 hidden animate-fade-in">
-      <!-- Dynamically populated by JS -->
-    </section>
+    <section id="resultArea" class="result-area" aria-live="polite"></section>
 
-    <!-- Print-Only Official Disclaimer -->
-    <div class="print-only mt-8 pt-4 border-t border-slate-300 text-xs text-slate-600 leading-relaxed">
-      <p class="font-semibold text-slate-800 mb-1">Provisional Result Verification Disclaimer:</p>
-      <p>
-        This result slip is generated from the KPSC Departmental Examinations (I-Session 2026) Provisional Result Notification
-        (No. PSC 521 DE/26-27/466, Dated: 21/11/2026). While every effort is made to ensure accuracy, candidates are advised to
-        verify their register numbers against the official PDF published by the Karnataka Public Service Commission.
-        Retotalling option is available only for descriptive papers by paying Rs. 100/paper online within 30 days of publication.
-      </p>
-      <p class="mt-3 pt-2 border-t border-slate-200 text-center text-[11px] font-medium text-slate-500">
+    <!-- Print-Only Official Disclaimer & Credit -->
+    <div class="print-only print-footer-block">
+      <strong>Provisional Result Verification Disclaimer:</strong>
+      This result slip is generated from the KPSC Departmental Examinations (I-Session 2026) Provisional Result Notification
+      (No. PSC 521 DE/26-27/466, Dated: 21/11/2026). Candidates are advised to verify their register numbers against the official
+      PDF published by the Karnataka Public Service Commission.
+      <div class="print-credit">
         Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya
-      </p>
+      </div>
     </div>
-
   </main>
 
   <!-- Minimalist Footer -->
-  <footer class="no-print w-full border-t border-slate-200 bg-slate-50/70 py-6 px-4 mt-auto">
-    <div class="max-w-[720px] mx-auto flex flex-col items-center text-center">
-      <p class="text-sm font-semibold text-slate-800">
-        Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya
-      </p>
-    </div>
+  <footer class="no-print portal-footer">
+    <p class="footer-credit">Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya</p>
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC                                                     -->
-  <!-- ===================================================================== -->
   <script>
-    /**
-     * Built-in Demo Dataset (compact schema) so the app works immediately in preview mode.
-     * Schema:
-     *  meta: { title, notification, date, pages, totalCandidates, centresCount, generatedAt, isDemo }
-     *  c: [centreNames]
-     *  s: [subjectNames]
-     *  d: {
-     *    "REG_NO": {
-     *      c: centreIndex,
-     *      a: [[subjectIndex, 1|2]],           // Appendix A: 1 = FIRST CLASS, 2 = PASS CLASS
-     *      b: [[subjectIndex, "detail text"]], // Appendix B: Passed in certain papers / exemption
-     *      x: [[subjectIndex, "detail text"]], // Appendix C: Paper-wise exemptions (2 yrs)
-     *      w: ["exact official remark"]        // Appendix D: Withheld / Cancelled
-     *    }
-     *  }
-     */
-    const DEMO_DB = {
-      meta: {
-        title: 'KPSC Departmental Examinations (I-Session 2026)',
-        notification: 'No. PSC 521 DE/26-27/466',
-        date: '21/11/2026',
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. EMBEDDED METADATA (0ms STARTUP, ZERO UPFRONT DATABASE DOWNLOAD)
+         ===================================================================== */
+      const META = {
+        title: "KPSC Departmental Examinations (I-Session 2026)",
+        notification: "No. PSC 521 DE/26-27/466",
+        date: "21/11/2026",
         pages: 313,
-        totalCandidates: 4,
-        centresCount: 2,
-        generatedAt: '2026-11-21T00:00:00.000Z',
-        isDemo: true
-      },
-      c: ['MANDYA', 'BENGALURU'],
-      s: [
-        'GENERAL LAW PART - I',
-        'GENERAL LAW PART - II',
-        'ACCOUNTS HIGHER',
-        'ACCOUNTS LOWER',
-        'COMMERCIAL TAXES PART - I (HIGHER)',
-        'COMMERCIAL TAXES PART - II (LOWER)',
-        'S. A. S. PART - I',
-        'S. A. S. PART - II',
-        'S. A. S. PART - III'
-      ],
-      d: {
-        '1722062': {
-          c: 0,
-          a: [
-            [0, 1], // GENERAL LAW PART - I (First Class)
-            [1, 1], // GENERAL LAW PART - II (First Class)
-            [2, 1]  // ACCOUNTS HIGHER (First Class)
-          ]
-        },
-        '1722008': {
-          c: 0,
-          a: [
-            [3, 2], // ACCOUNTS LOWER (Pass Class)
-            [0, 1], // GENERAL LAW PART - I (First Class)
-            [1, 2], // GENERAL LAW PART - II (Pass Class)
-            [2, 2], // ACCOUNTS HIGHER (Pass Class)
-            [4, 1], // COMMERCIAL TAXES PART - I (HIGHER) (First Class)
-            [5, 2]  // COMMERCIAL TAXES PART - II (LOWER) (Pass Class)
-          ]
-        },
-        '1722082': {
-          c: 0,
-          a: [
-            [7, 2]  // S. A. S. PART - II (Pass Class)
-          ],
-          b: [
-            [8, 'Passed in Paper-2 to 5']
-          ],
-          x: [
-            [6, 'Exemption in Paper 1']
-          ]
-        },
-        '1700727': {
-          c: 1,
-          w: [
-            'WITH-HELD AS PER EFILE: KPSCKA/DEBR/DEFL/15/2026-DEPT EXAM (COMP NO:365389) DT:13-10-2026'
-          ]
+        totalCandidates: 13038,
+        centresCount: 31
+      };
+
+      const CENTRES = [
+        "UNKNOWN","BENGALURU","BELAGAVI","BALLARI","BIDAR","BAGALKOT",
+        "CHAMARAJANAGAR","CHIKKABALLAPUR","CHIKKAMAGALURU","CHITRADURGA",
+        "DHARWAD","DAVANAGERE","GADAG","HASSAN","HAVERI","KALABURAGI",
+        "KARWAR","KOLAR","KOPPAL","MANDYA","MANGALURU","MADIKERI","MYSURU",
+        "RAMANAGARA","RAICHUR","SHIVAMOGGA","TUMAKURU","UDUPI","VIJAYAPURA",
+        "YADAGIRI","VIJAYANAGAR"
+      ];
+
+      const SUBJECTS = [
+        "ACCOUNTS LOWER","COMMUNITY DEVELOPMENT PART-I","COMMUNITY DEVELOPMENT PART-II",
+        "FOREST PAPER-I (FOREST GUARDS ONLY)","FOREST PAPER-II(FOREST GUARDS ONLY)",
+        "GENERAL LAW PART-II","KARNATAKA HOME-GUARDS MANUAL",
+        "ACTS & RULES RELATING TO WOMEN & CHILD DEVPT.","MOTOR VEHICLES",
+        "MINING PART - I","MINING PART - II","PRISONS",
+        "S. W. & B. C. MANUAL PART - I","S. W. & B. C. MANUAL PART - II",
+        "YOUTH SERVICE MANUAL","EXCISE","POLICE MANUAL","ACCOUNTS HIGHER",
+        "COMMERCIAL TAXES PART - II (LOWER)","FOREST","FACTORIES & BOILERS LAWS",
+        "LABOUR","LOCAL-LAWS & COMMERCIAL BOOK-KEEPING",
+        "PRESS & ALLIED OFFICE MANUAL HIGHER","P.W.D. HIGHER PART - I",
+        "P.W.D. HIGHER PART - II","P.W.D. LOWER","REGISTRATION","SERICULTURE",
+        "CO-OPERATION","GENERAL LAW PART - I","MUNICIPAL & LOCAL BOARDS",
+        "REVENUE HIGHER PART - I","REVENUE HIGHER PART - II","REVENUE LOWER",
+        "COMMERCIAL TAXES PART - I (HIGHER)","CO-OPERATIVE AUDIT EXAMINATION",
+        "INSURANCE ADVANCED","INSURANCE HIGHER","INSURANCE LOWER",
+        "KANNADA LANGUAGE","FOOD & CIVIL SUPPLIES",
+        "K C P S C & DIST FORUM SERVICE EXAMN.","SECRETARIATE MANUAL PART - I",
+        "SECRETARIATE MANUAL PART - II","SPECIAL LAWS & SERVICE RULES",
+        "TRANSLATION TEST","S. A. S. PART - I","S. A. S. PART - II",
+        "S. A. S. PART - III","TREASURY ACCOUNTS PART - I",
+        "TREASURY ACCOUNTS PART - II","ELECTRICITY LAWS EXAMINATION",
+        "ELECY (A & A) LAWS (HR) EXAM PART - I",
+        "ELECY (A & A) LAWS (HR) EXAM PART - II",
+        "ELECTRICITY (A & A) LAWS (LOWER) EXAMN",
+        "KAR. ADMINISTRATIVE TRIBUNAL EXAMN","KANNADA (IAS, IFS & IPS)",
+        "ACTS & RULES RELATING TO DIFF. ABLED & SR. CITIZENS",
+        "FIRE FORCE ACT, 1964, RULES AND MANUAL",
+        "EMPLOYMENT EXG.PROCEDURE-HIGHER","MARKETING",
+        "EMPLOYMENT EXG.PROCEDURE-LOWER"
+      ];
+
+      /* Tiny offline fallback dataset (used only if both data/manifest.json & results.json fail) */
+      const DEMO_DATA = {
+        "1722062": { c: 19, a: [[30, 1], [5, 1], [17, 1]] },
+        "1700061": { c: 1, a: [[47, 2], [48, 2]], b: [[49, "Passed in Paper-2 to 5"]] },
+        "1700002": { c: 1, a: [[0, 2], [34, 1]], x: [[17, "Exemption in Paper 2"]] },
+        "1700727": { c: 1, w: ["WITH-HELD AS PER EFILE: KPSCKA/DEBR/DEFL/15/2026-DEPT EXAM (COMP NO:365389) DT:13-10-2026"] }
+      };
+
+      /* =====================================================================
+         2. SHARDING, PREDICTIVE PREFETCH & CACHE API ENGINE
+         ===================================================================== */
+      const CACHE_NAME = 'kpsc-de-2026-v2';
+      const shardCache = new Map(); // prefix -> Promise<Object|null>
+      let shardMode = 'unknown';    // 'unknown' | 'sharded' | 'monolith' | 'demo'
+      let manifestPromise = null;
+      let monolithPromise = null;
+
+      /**
+       * Helper: Fetch JSON with browser Cache API backing for instant repeat visits
+       */
+      async function fetchJsonCached(url) {
+        if ('caches' in window) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            const cached = await cache.match(url);
+            if (cached && cached.ok) {
+              return { ok: true, status: 200, data: await cached.json() };
+            }
+          } catch (_) { /* Cache API unavailable (e.g., private mode) */ }
         }
-      }
-    };
 
-    // Active in-memory database
-    let activeDB = null;
-
-    // DOM references
-    const regInput = document.getElementById('regInput');
-    const clearBtn = document.getElementById('clearBtn');
-    const resultArea = document.getElementById('resultArea');
-    const dbStatusDot = document.getElementById('dbStatusDot');
-    const dbStatusText = document.getElementById('dbStatusText');
-    const demoNoticeBanner = document.getElementById('demoNoticeBanner');
-    const sampleChips = document.getElementById('sampleChips');
-
-    // =========================================================================
-    // INITIALIZATION: Load ./results.json (CDN-cached) with Demo Fallback
-    // =========================================================================
-    async function initApp() {
-      // Input clear button visibility
-      regInput.addEventListener('input', () => {
-        clearBtn.classList.toggle('hidden', regInput.value.trim().length === 0);
-      });
-
-      // Attempt to fetch static ./results.json
-      try {
-        const response = await fetch('./results.json', { cache: 'default' });
-        if (!response.ok) throw new Error('results.json not found');
-        const json = await response.json();
-        if (!json || !json.d || !json.c || !json.s) {
-          throw new Error('Invalid results.json schema');
+        const res = await fetch(url, { cache: 'default' });
+        if (!res.ok) {
+          return { ok: false, status: res.status, data: null };
         }
-        setDatabase(json, false);
-      } catch (err) {
-        // Fallback to built-in demo dataset
-        setDatabase(DEMO_DB, true);
-      }
 
-      // Check URL query parameters (?reg=1722062 or ?admin=1)
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === '1') {
-      // Check URL query parameters (?reg=1722062)
-      const params = new URLSearchParams(window.location.search);
-      const regParam = params.get('reg');
-      if (regParam) {
-        const cleaned = regParam.replace(/\D/g, '').slice(0, 10);
-        if (cleaned) {
-          regInput.value = cleaned;
-          clearBtn.classList.remove('hidden');
-          lookupAndRender(cleaned);
+        const clone = res.clone();
+        const data = await res.json();
+
+        if ('caches' in window) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put(url, clone);
+          } catch (_) {}
         }
-      }
-    }
 
-    /**
-     * Activates a database (either fetched results.json, parsed PDF, or Demo DB)
-     */
-    function setDatabase(db, isDemo) {
-      activeDB = db;
-      const totalCandidates = db.meta?.totalCandidates || Object.keys(db.d).length;
-      const centresCount = db.meta?.centresCount || db.c.length;
-
-      if (isDemo) {
-        dbStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        dbStatusText.textContent = `Demo Data Loaded (${totalCandidates} sample records)`;
-        demoNoticeBanner.classList.remove('hidden');
-        sampleChips.classList.remove('hidden');
-      } else {
-        dbStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        dbStatusText.textContent = `Full Database Loaded (${totalCandidates.toLocaleString()} candidates across ${centresCount} centres)`;
-        demoNoticeBanner.classList.add('hidden');
-        sampleChips.classList.add('hidden');
-      }
-    }
-
-    // =========================================================================
-    // SEARCH & O(1) LOOKUP
-    // =========================================================================
-    function handleSearch(e) {
-      e.preventDefault();
-      const raw = regInput.value.trim();
-      const cleaned = raw.replace(/\D/g, '');
-      if (!cleaned) {
-        showToast('Please enter a valid 7-digit Register Number');
-        regInput.focus();
-        return;
-      }
-      regInput.value = cleaned;
-      clearBtn.classList.remove('hidden');
-
-      // Update URL without reloading for easy sharing
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('reg', cleaned);
-        window.history.replaceState({}, '', url.toString());
-      } catch (_) {}
-
-      lookupAndRender(cleaned);
-    }
-
-    function quickLookup(regNo) {
-      regInput.value = regNo;
-      clearBtn.classList.remove('hidden');
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('reg', regNo);
-        window.history.replaceState({}, '', url.toString());
-      } catch (_) {}
-      lookupAndRender(regNo);
-    }
-
-    function clearSearch() {
-      regInput.value = '';
-      clearBtn.classList.add('hidden');
-      resultArea.classList.add('hidden');
-      resultArea.innerHTML = '';
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('reg');
-        window.history.replaceState({}, '', url.toString());
-      } catch (_) {}
-      regInput.focus();
-    }
-
-    /**
-     * Performs O(1) dictionary lookup and renders the result card
-     */
-    function lookupAndRender(regNo) {
-      if (!activeDB) return;
-      const record = activeDB.d[regNo];
-
-      resultArea.classList.remove('hidden');
-      // Re-trigger fade animation
-      resultArea.classList.remove('animate-fade-in');
-      void resultArea.offsetWidth;
-      resultArea.classList.add('animate-fade-in');
-
-      if (!record) {
-        renderNotFound(regNo);
-        return;
+        return { ok: true, status: 200, data };
       }
 
-      const centreName = activeDB.c[record.c] || 'UNKNOWN';
-      const appA = record.a || [];
-      const appB = record.b || [];
-      const appC = record.x || [];
-      const appD = record.w || [];
-
-      // Determine overall status pill
-      let statusLabel = 'RESULT FOUND';
-      let statusClass = 'bg-slate-100 text-slate-800 border-slate-200';
-      if (appD.length > 0) {
-        statusLabel = 'WITHHELD / CANCELLED';
-        statusClass = 'bg-red-50 text-red-700 border-red-200';
-      } else if (appA.length > 0) {
-        statusLabel = `PASSED — ${appA.length} ${appA.length === 1 ? 'Subject' : 'Subjects'}`;
-        statusClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      } else if (appB.length > 0 || appC.length > 0) {
-        statusLabel = 'EXEMPTION / PARTIAL';
-        statusClass = 'bg-amber-50 text-amber-800 border-amber-200';
+      /**
+       * Checks once whether data/manifest.json exists to confirm sharded mode
+       */
+      async function checkManifestOnce() {
+        if (manifestPromise) return manifestPromise;
+        manifestPromise = (async () => {
+          try {
+            const res = await fetch('./data/manifest.json', { cache: 'default' });
+            if (res.ok) {
+              shardMode = 'sharded';
+              return true;
+            }
+          } catch (_) {}
+          return false;
+        })();
+        return manifestPromise;
       }
 
-      let html = `
-        <div class="print-card rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <!-- Candidate Summary Header -->
-          <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-medium uppercase tracking-wider text-slate-500">Register Number</div>
-              <div class="text-2xl font-bold tracking-tight text-slate-900 font-mono">${escapeHtml(regNo)}</div>
-              <div class="mt-0.5 text-sm text-slate-600">
-                Exam Centre: <span class="font-semibold text-slate-900">${escapeHtml(centreName)}</span>
+      /**
+       * Loads monolith ./results.json (Cache API first, then network)
+       */
+      async function loadMonolith() {
+        if (monolithPromise) return monolithPromise;
+        monolithPromise = (async () => {
+          try {
+            const res = await fetchJsonCached('./results.json');
+            if (res.ok && res.data && res.data.d) {
+              shardMode = 'monolith';
+              return res.data;
+            }
+          } catch (_) {}
+          // Both sharded and monolith unavailable -> Demo fallback
+          shardMode = 'demo';
+          showDemoModeUI();
+          return null;
+        })();
+        return monolithPromise;
+      }
+
+      /**
+       * Predictively prefetches data/${prefix}.json as soon as 4 digits are typed
+       */
+      function prefetchShard(prefix) {
+        if (!/^\d{4}$/.test(prefix)) return null;
+        if (shardMode === 'monolith' || shardMode === 'demo') return null;
+        if (shardCache.has(prefix)) return shardCache.get(prefix);
+
+        const p = (async () => {
+          try {
+            const res = await fetchJsonCached(`./data/${prefix}.json`);
+            if (res.ok && res.data) {
+              shardMode = 'sharded';
+              return res.data;
+            }
+            if (res.status === 404) {
+              if (shardMode === 'sharded') {
+                // Sharded mode already confirmed; 404 means no candidates for this prefix
+                return null;
+              }
+              const hasManifest = await checkManifestOnce();
+              if (hasManifest) {
+                return null;
+              }
+              // No manifest -> switch to monolith results.json
+              await loadMonolith();
+              return null;
+            }
+          } catch (_) {
+            // Network or file:// error -> attempt manifest/monolith fallback
+            if (shardMode === 'unknown') {
+              const hasManifest = await checkManifestOnce();
+              if (!hasManifest) {
+                await loadMonolith();
+              }
+            }
+          }
+          return null;
+        })();
+
+        shardCache.set(prefix, p);
+        return p;
+      }
+
+      /**
+       * Resolves a 7-digit register number via Shards -> Monolith -> Demo fallback
+       */
+      async function lookupCandidate(regNo) {
+        const prefix = regNo.slice(0, 4);
+        const suffix = regNo.slice(4);
+
+        // 1. Try sharded mode unless we already know we're in monolith/demo mode
+        if (shardMode === 'unknown' || shardMode === 'sharded') {
+          const shard = await prefetchShard(prefix);
+          if (shard) {
+            return shard[suffix] || shard[regNo] || null;
+          }
+          if (shardMode === 'sharded') {
+            return null; // Prefix 404 in confirmed sharded mode
+          }
+        }
+
+        // 2. Fallback to monolith results.json
+        if (shardMode === 'monolith' || shardMode === 'unknown') {
+          const db = await loadMonolith();
+          if (db && db.d) {
+            return db.d[regNo] || null;
+          }
+        }
+
+        // 3. Offline preview demo fallback
+        if (shardMode === 'demo') {
+          return DEMO_DATA[regNo] || null;
+        }
+
+        return null;
+      }
+
+      /* =====================================================================
+         3. UI INTERACTIONS & RENDERING
+         ===================================================================== */
+      const searchForm = document.getElementById('searchForm');
+      const regInput = document.getElementById('regInput');
+      const clearBtn = document.getElementById('clearBtn');
+      const searchBtn = document.getElementById('searchBtn');
+      const inlineMsg = document.getElementById('inlineMsg');
+      const resultArea = document.getElementById('resultArea');
+      const previewBanner = document.getElementById('previewBanner');
+      const sampleChips = document.getElementById('sampleChips');
+
+      function showDemoModeUI() {
+        previewBanner.classList.add('visible');
+        sampleChips.classList.add('visible');
+      }
+
+      function showInlineError(msg) {
+        inlineMsg.textContent = msg;
+        inlineMsg.classList.add('visible');
+      }
+
+      function hideInlineError() {
+        inlineMsg.textContent = '';
+        inlineMsg.classList.remove('visible');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function updateUrlParam(regNo) {
+        try {
+          const url = new URL(window.location.href);
+          if (regNo) {
+            url.searchParams.set('reg', regNo);
+          } else {
+            url.searchParams.delete('reg');
+          }
+          window.history.replaceState({}, '', url.toString());
+        } catch (_) {}
+      }
+
+      /**
+       * Renders the candidate's result slip
+       */
+      function renderResult(regNo, record) {
+        resultArea.classList.remove('visible');
+        void resultArea.offsetWidth; // trigger fade-in
+
+        if (!record) {
+          resultArea.innerHTML = `
+            <div class="not-found-card">
+              <div class="not-found-icon" aria-hidden="true">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+              </div>
+              <h2 class="not-found-title">Register Number Not Found</h2>
+              <p class="not-found-text">
+                Register Number <strong>${escapeHtml(regNo)}</strong> was not found in
+                <strong>Appendix A, B, C, or D</strong> of the KPSC Departmental Examinations (I-Session 2026) provisional notification.
+                Please double-check your 7-digit register number and try again.
+              </p>
+              <div class="retotal-note" style="margin-top:18px;text-align:left;">
+                <strong>Official Retotalling Note:</strong> Retotalling option is available only for descriptive papers online within
+                <strong>30 days of 21/11/2026</strong> at <strong>Rs. 100/paper</strong>.
               </div>
             </div>
-            <div class="self-start sm:self-center">
-              <span class="inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-bold tracking-wide ${statusClass}">
-                ${escapeHtml(statusLabel)}
-              </span>
-            </div>
-          </div>
-
-          <div class="p-5 sm:p-6 space-y-6">
-      `;
-
-      // Section 1: Appendix A — Passed Subjects
-      if (appA.length > 0) {
-        html += `
-          <div>
-            <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-sm font-bold text-slate-900">Appendix A — Passed Subjects</h3>
-              <span class="text-xs text-slate-500">${appA.length} ${appA.length === 1 ? 'subject' : 'subjects'}</span>
-            </div>
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    <th class="py-2.5 px-3.5 w-14">Sl.</th>
-                    <th class="py-2.5 px-3.5">Subject Name</th>
-                    <th class="py-2.5 px-3.5 text-right w-36">Class</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
-        `;
-        appA.forEach(([subjIdx, clsCode], idx) => {
-          const subjName = activeDB.s[subjIdx] || 'Unknown Subject';
-          const isFirst = clsCode === 1;
-          const badge = isFirst
-            ? `<span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">FIRST CLASS</span>`
-            : `<span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-xs font-semibold text-blue-700">PASS CLASS</span>`;
-          html += `
-            <tr class="hover:bg-slate-50/60">
-              <td class="py-2.5 px-3.5 text-slate-500 font-mono text-xs">${idx + 1}</td>
-              <td class="py-2.5 px-3.5 font-medium text-slate-900">${escapeHtml(subjName)}</td>
-              <td class="py-2.5 px-3.5 text-right whitespace-nowrap">${badge}</td>
-            </tr>
           `;
-        });
-        html += `
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
+          resultArea.classList.add('visible');
+          return;
+        }
 
-      // Section 2: Appendix B — Passed in Certain Papers / Law & Commerce Exemption
-      if (appB.length > 0) {
-        html += `
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 mb-2.5">Appendix B — Passed in Certain Papers / Exemption</h3>
-            <div class="space-y-2">
-        `;
-        appB.forEach(([subjIdx, detail]) => {
-          const subjName = activeDB.s[subjIdx] || 'Subject';
-          html += `
-            <div class="rounded-xl border border-amber-200 bg-amber-50/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span class="text-sm font-semibold text-slate-900">${escapeHtml(subjName)}</span>
-              <span class="inline-flex self-start sm:self-center items-center rounded-full bg-amber-100 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                ${escapeHtml(detail)}
-              </span>
-            </div>
-          `;
-        });
-        html += `</div></div>`;
-      }
+        const centreName = CENTRES[record.c] || 'UNKNOWN';
+        const appA = Array.isArray(record.a) ? record.a : [];
+        const appB = Array.isArray(record.b) ? record.b : [];
+        const appC = Array.isArray(record.x) ? record.x : [];
+        const appD = Array.isArray(record.w) ? record.w : [];
 
-      // Section 3: Appendix C — Paper-wise Exemptions (Valid for 2 Years)
-      if (appC.length > 0) {
-        html += `
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 mb-2.5">Appendix C — Paper-wise Exemptions (Valid for 2 Years)</h3>
-            <div class="space-y-2">
-        `;
-        appC.forEach(([subjIdx, detail]) => {
-          const subjName = activeDB.s[subjIdx] || 'Subject';
-          html += `
-            <div class="rounded-xl border border-amber-200 bg-amber-50/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span class="text-sm font-semibold text-slate-900">${escapeHtml(subjName)}</span>
-              <span class="inline-flex self-start sm:self-center items-center rounded-full bg-amber-100 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                ${escapeHtml(detail)}
-              </span>
+        // Overall Status Badge
+        let statusLabel = 'PASSED';
+        let statusClass = 'badge-emerald';
+        if (appD.length > 0) {
+          statusLabel = 'WITHHELD';
+          statusClass = 'badge-red';
+        } else if (appA.length > 0) {
+          statusLabel = `PASSED (${appA.length} ${appA.length === 1 ? 'Subject' : 'Subjects'})`;
+          statusClass = 'badge-emerald';
+        } else if (appB.length > 0) {
+          statusLabel = 'PARTIAL PASS';
+          statusClass = 'badge-amber';
+        } else if (appC.length > 0) {
+          statusLabel = 'EXEMPTION';
+          statusClass = 'badge-amber';
+        }
+
+        let sectionsHtml = '';
+
+        // Appendix-A: Passed Subjects
+        if (appA.length > 0) {
+          let rows = '';
+          appA.forEach(([subjIdx, classCode], idx) => {
+            const subjName = SUBJECTS[subjIdx] || 'Unknown Subject';
+            const isFirst = classCode === 1;
+            const clsBadge = isFirst
+              ? '<span class="badge badge-emerald">First Class</span>'
+              : '<span class="badge badge-blue">Pass Class</span>';
+            rows += `
+              <tr>
+                <td class="col-sl">${idx + 1}</td>
+                <td style="font-weight:500;">${escapeHtml(subjName)}</td>
+                <td class="col-class">${clsBadge}</td>
+              </tr>
+            `;
+          });
+
+          sectionsHtml += `
+            <div>
+              <div class="section-head">
+                <h3 class="section-title">Appendix-A: Passed Subjects</h3>
+                <span class="section-count">${appA.length} ${appA.length === 1 ? 'subject' : 'subjects'}</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="col-sl">Sl.</th>
+                      <th>Subject Name</th>
+                      <th class="col-class">Class</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
             </div>
           `;
-        });
-        html += `</div></div>`;
-      }
+        }
 
-      // Section 4: Appendix D — Withheld / Cancelled
-      if (appD.length > 0) {
-        html += `
-          <div>
-            <h3 class="text-sm font-bold text-red-800 mb-2.5">Appendix D — Withheld / Cancelled</h3>
-            <div class="rounded-xl border border-red-200 bg-red-50 p-4 space-y-2">
-        `;
-        appD.forEach((reason) => {
-          html += `
-            <div class="flex items-start gap-2.5 text-sm text-red-900">
-              <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-              </svg>
-              <span class="font-medium break-words">${escapeHtml(reason)}</span>
+        // Appendix-B: Partial Pass / Graduate Exemption
+        if (appB.length > 0) {
+          let items = '';
+          appB.forEach(([subjIdx, note]) => {
+            const subjName = SUBJECTS[subjIdx] || 'Subject';
+            items += `
+              <div class="note-item">
+                <span class="note-subject">${escapeHtml(subjName)}</span>
+                <span class="badge badge-amber">${escapeHtml(note)}</span>
+              </div>
+            `;
+          });
+          sectionsHtml += `
+            <div>
+              <div class="section-head">
+                <h3 class="section-title">Appendix-B: Partial Pass / Graduate Exemption</h3>
+              </div>
+              <div class="note-list">${items}</div>
             </div>
           `;
-        });
-        html += `</div></div>`;
-      }
+        }
 
-      // Action Buttons (Hidden on Print)
-      html += `
-            <div class="no-print pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onclick="window.print()"
-                class="inline-flex items-center gap-2 rounded-xl bg-kpsc-navy px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-kpsc-navyHover transition shadow-sm"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+        // Appendix-C: Paper-wise Exemptions (valid for 2 years)
+        if (appC.length > 0) {
+          let items = '';
+          appC.forEach(([subjIdx, note]) => {
+            const subjName = SUBJECTS[subjIdx] || 'Subject';
+            items += `
+              <div class="note-item">
+                <span class="note-subject">${escapeHtml(subjName)}</span>
+                <span class="badge badge-amber">${escapeHtml(note)}</span>
+              </div>
+            `;
+          });
+          sectionsHtml += `
+            <div>
+              <div class="section-head">
+                <h3 class="section-title">Appendix-C: Paper-wise Exemptions (Valid for 2 Years)</h3>
+              </div>
+              <div class="note-list">${items}</div>
+            </div>
+          `;
+        }
+
+        // Appendix-D: Withheld / Cancelled Notice
+        if (appD.length > 0) {
+          let alerts = '';
+          appD.forEach((reason) => {
+            alerts += `
+              <div class="withheld-box" role="alert">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
-                Print / Save A4 Slip
-              </button>
-              <button
-                type="button"
-                onclick="copyShareLink('${escapeHtml(regNo)}')"
-                class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-                </svg>
-                Copy Share Link
-              </button>
+                <span>${escapeHtml(reason)}</span>
+              </div>
+            `;
+          });
+          sectionsHtml += `
+            <div>
+              <div class="section-head">
+                <h3 class="section-title" style="color:var(--red-text);">Appendix-D: Withheld / Cancelled Notice</h3>
+              </div>
+              <div class="note-list">${alerts}</div>
             </div>
-          </div>
-        </div>
-      `;
+          `;
+        }
 
-      resultArea.innerHTML = html;
-    }
+        resultArea.innerHTML = `
+          <article class="result-card">
+            <div class="result-header">
+              <div>
+                <div class="reg-label">Candidate Register Number</div>
+                <div class="reg-value">${escapeHtml(regNo)}</div>
+                <div class="centre-text">Exam Centre: <strong>${escapeHtml(centreName)}</strong></div>
+              </div>
+              <span class="badge ${statusClass}">${escapeHtml(statusLabel)}</span>
+            </div>
 
-    /**
-     * Renders a polite Not Found card with official KPSC retotalling note
-     */
-    function renderNotFound(regNo) {
-      resultArea.innerHTML = `
-        <div class="print-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm text-center">
-          <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 text-slate-500 mb-3">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-bold text-slate-900">Register Number Not Found</h3>
-          <p class="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">
-            Register Number <span class="font-mono font-semibold text-slate-900">${escapeHtml(regNo)}</span> was not found in
-            <strong>Appendix A, B, C, or D</strong> of the currently loaded dataset.
-          </p>
-          <div class="mt-5 rounded-xl bg-slate-50 border border-slate-200 p-4 text-left text-xs text-slate-600 leading-relaxed">
-            <strong class="text-slate-800">Official KPSC Retotalling Note:</strong>
-            Retotalling option is available only for descriptive papers. Candidates who wish to apply may do so by paying
-            <strong>Rs. 100/paper</strong> through Online within <strong>30 days</strong> of publication of this notification
-            (Dated: 21/11/2026).
-          </div>
-        </div>
-      `;
-    }
+            <div class="result-body">
+              ${sectionsHtml}
 
-    // =========================================================================
-    // CLIPBOARD & TOAST HELPERS (Iframe-safe, no alert())
-    // =========================================================================
-    function copyShareLink(regNo) {
-      let shareUrl = window.location.href;
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('reg', regNo);
-        shareUrl = url.toString();
-      } catch (_) {}
+              <div class="retotal-note">
+                <strong>Retotalling Note:</strong> Retotalling option is available only for descriptive papers online within
+                <strong>30 days of ${META.date}</strong> at <strong>Rs. 100/paper</strong>.
+              </div>
 
-      const textarea = document.createElement('textarea');
-      textarea.value = shareUrl;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Shareable result link copied!');
-      } catch (_) {
-        showToast('Unable to copy link automatically.');
+              <div class="no-print action-bar">
+                <button type="button" class="btn-primary" onclick="window.print()">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                  </svg>
+                  Print / Save A4 PDF
+                </button>
+                <button type="button" class="btn-secondary" id="checkAnotherBtn">
+                  Check Another
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+
+        resultArea.classList.add('visible');
+
+        const anotherBtn = document.getElementById('checkAnotherBtn');
+        if (anotherBtn) {
+          anotherBtn.addEventListener('click', resetSearch);
+        }
       }
-      document.body.removeChild(textarea);
-    }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toastMessage');
-      toastMsg.textContent = msg;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2600);
-    }
+      async function executeSearch(rawVal) {
+        const cleaned = String(rawVal || '').replace(/\D/g, '').slice(0, 7);
+        regInput.value = cleaned;
+        clearBtn.classList.toggle('visible', cleaned.length > 0);
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+        if (cleaned.length !== 7) {
+          showInlineError('Please enter a valid 7-digit Register Number (e.g., 1722062).');
+          regInput.focus();
+          return;
+        }
 
-    // Boot application
-    window.addEventListener('DOMContentLoaded', initApp);
+        hideInlineError();
+        updateUrlParam(cleaned);
+
+        const prevLabel = searchBtn.textContent;
+        searchBtn.disabled = true;
+        searchBtn.textContent = 'Checking...';
+
+        try {
+          const record = await lookupCandidate(cleaned);
+          renderResult(cleaned, record);
+        } finally {
+          searchBtn.disabled = false;
+          searchBtn.textContent = prevLabel;
+        }
+      }
+
+      function resetSearch() {
+        regInput.value = '';
+        clearBtn.classList.remove('visible');
+        hideInlineError();
+        resultArea.classList.remove('visible');
+        resultArea.innerHTML = '';
+        updateUrlParam('');
+        regInput.focus();
+      }
+
+      /* =====================================================================
+         4. EVENT LISTENERS & INITIALIZATION
+         ===================================================================== */
+      regInput.addEventListener('input', () => {
+        const digits = regInput.value.replace(/\D/g, '').slice(0, 7);
+        if (regInput.value !== digits) {
+          regInput.value = digits;
+        }
+        clearBtn.classList.toggle('visible', digits.length > 0);
+        hideInlineError();
+
+        // Predictive prefetch as soon as 4+ digits are entered
+        if (digits.length >= 4) {
+          prefetchShard(digits.slice(0, 4));
+        }
+      });
+
+      clearBtn.addEventListener('click', resetSearch);
+
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        executeSearch(regInput.value);
+      });
+
+      sampleChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-reg]');
+        if (!btn) return;
+        executeSearch(btn.getAttribute('data-reg'));
+      });
+
+      // Auto-load result if ?reg=1722062 is present in URL
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const regParam = params.get('reg');
+          if (regParam) {
+            const cleaned = regParam.replace(/\D/g, '').slice(0, 7);
+            if (cleaned.length === 7) {
+              executeSearch(cleaned);
+            }
+          }
+        } catch (_) {}
+      });
+    })();
   </script>
 </body>
 </html>
