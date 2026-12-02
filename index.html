@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KPSC Departmental Examinations (I-Session 2026) — Provisional Result Finder</title>
+  <title>Dept. Exam Result Search — Unofficial Utility (I-Session 2026)</title>
   <style>
     /* =========================================================================
-       MINIMALIST INSTITUTIONAL THEME (ZERO EXTERNAL DEPENDENCIES, 0ms RENDER)
+       CLEAN UTILITY THEME — ZERO EXTERNAL DEPENDENCIES, 0ms STARTUP
        ========================================================================= */
     :root {
       --bg: #ffffff;
       --surface: #ffffff;
       --surface-muted: #f8fafc;
-      --primary: #1e3a8a;
-      --primary-hover: #172e6e;
-      --primary-soft: #eff6ff;
-      --primary-border: #bfdbfe;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --text-main: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
@@ -28,7 +28,7 @@
       --blue-text: #1d4ed8;
       --blue-border: #bfdbfe;
       --amber-bg: #fffbeb;
-      --amber-text: #b45309;
+      --amber-text: #92400e;
       --amber-border: #fde68a;
       --red-bg: #fef2f2;
       --red-text: #b91c1c;
@@ -48,7 +48,7 @@
       padding: 0;
       background-color: var(--bg);
       color: var(--text-main);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Oxygen, Ubuntu, Cantarell, sans-serif;
       -webkit-font-smoothing: antialiased;
       line-height: 1.5;
     }
@@ -64,61 +64,78 @@
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 28px 16px 40px;
+      padding: 24px 16px 40px;
       flex: 1;
     }
 
     @media (min-width: 640px) {
       .container {
-        padding: 40px 24px 48px;
+        padding: 36px 24px 48px;
       }
     }
 
-    /* Official Header */
-    .portal-header {
+    /* Unofficial Utility Header */
+    .utility-header {
       text-align: center;
       padding-bottom: 22px;
       border-bottom: 1px solid var(--border);
     }
 
-    .emblem {
+    .unofficial-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .title-row {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid var(--primary-border);
-      margin-bottom: 12px;
+      gap: 10px;
     }
 
-    .portal-title {
+    .utility-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .utility-title {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.4rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: var(--text-main);
     }
 
     @media (min-width: 640px) {
-      .portal-title {
-        font-size: 1.5rem;
+      .utility-title {
+        font-size: 1.65rem;
       }
     }
 
-    .portal-subtitle {
-      margin: 4px 0 0;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    .portal-meta {
-      margin: 6px 0 0;
-      font-size: 0.78rem;
-      color: var(--text-muted);
+    .utility-subtitle {
+      margin: 8px auto 0;
+      max-width: 560px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
     }
 
     .status-pill-wrap {
@@ -148,7 +165,21 @@
       flex-shrink: 0;
     }
 
-    /* Preview Notice Banner (hidden unless both data/manifest.json & results.json fail) */
+    .status-dot.loading {
+      background-color: #f59e0b;
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    .status-dot.demo {
+      background-color: #f59e0b;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Preview Sample Data Banner */
     .preview-banner {
       display: none;
       margin-top: 16px;
@@ -210,7 +241,7 @@
     .reg-input {
       width: 100%;
       font-family: inherit;
-      font-size: 16px; /* Prevents mobile iOS/Android auto-zoom */
+      font-size: 16px; /* Prevents mobile auto-zoom */
       font-weight: 500;
       color: var(--text-main);
       background-color: #ffffff;
@@ -228,7 +259,7 @@
 
     .reg-input:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .clear-btn {
@@ -265,19 +296,20 @@
       gap: 8px;
       border: none;
       border-radius: var(--radius-md);
-      background-color: var(--primary);
+      background-color: var(--accent);
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       padding: 12px 22px;
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.1s ease;
       white-space: nowrap;
+      text-decoration: none;
     }
 
     .btn-primary:hover {
-      background-color: var(--primary-hover);
+      background-color: var(--accent-hover);
     }
 
     .btn-primary:active {
@@ -299,16 +331,40 @@
       background-color: #ffffff;
       color: var(--text-main);
       font-family: inherit;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      padding: 10px 16px;
+      padding: 9px 14px;
       cursor: pointer;
       transition: background-color 0.15s ease;
       white-space: nowrap;
+      text-decoration: none;
     }
 
     .btn-secondary:hover {
       background-color: var(--surface-muted);
+    }
+
+    .btn-pdf {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-md);
+      background-color: var(--blue-bg);
+      color: var(--blue-text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-pdf:hover {
+      background-color: #dbeafe;
     }
 
     .sample-chips {
@@ -352,6 +408,39 @@
 
     .inline-msg.visible {
       display: block;
+    }
+
+    /* Note & Official Source Verification Callout */
+    .source-callout {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .source-callout-title {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .source-callout-text {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .source-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     /* Result Container */
@@ -457,7 +546,7 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .section-head {
@@ -568,7 +657,23 @@
       word-break: break-word;
     }
 
-    /* Retotalling Note */
+    /* Compact Verification Reminder & Retotalling Note */
+    .verify-reminder {
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      font-size: 0.78rem;
+      color: var(--amber-text);
+      line-height: 1.45;
+    }
+
+    .verify-reminder a {
+      color: var(--amber-text);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
     .retotal-note {
       padding: 12px 14px;
       border-radius: var(--radius-md);
@@ -594,7 +699,7 @@
 
     /* Not Found Card */
     .not-found-card {
-      padding: 28px 20px;
+      padding: 26px 20px;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
       background-color: #ffffff;
@@ -623,12 +728,13 @@
 
     .not-found-text {
       margin: 8px auto 0;
-      max-width: 460px;
-      font-size: 0.875rem;
+      max-width: 500px;
+      font-size: 0.85rem;
       color: var(--text-secondary);
+      line-height: 1.55;
     }
 
-    /* Print-Only Disclaimer */
+    /* Print-Only Elements */
     .print-only {
       display: none;
     }
@@ -672,14 +778,31 @@
         padding: 0 !important;
         margin: 0 !important;
       }
+      .print-header-block {
+        text-align: center;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid #cbd5e1;
+      }
+      .print-header-title {
+        margin: 0;
+        font-size: 13pt;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .print-header-sub {
+        margin: 4px 0 0;
+        font-size: 9pt;
+        color: #475569;
+      }
       .result-card {
         border: 1px solid #cbd5e1 !important;
         box-shadow: none !important;
         break-inside: avoid;
       }
       .print-footer-block {
-        margin-top: 20px;
-        padding-top: 12px;
+        margin-top: 18px;
+        padding-top: 10px;
         border-top: 1px solid #cbd5e1;
         font-size: 8.5pt;
         color: #475569;
@@ -704,31 +827,49 @@
 <body>
 
   <main class="container">
-    <!-- Official Portal Header -->
-    <header class="portal-header">
-      <div class="emblem" aria-hidden="true">
-        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
-        </svg>
-      </div>
-      <h1 class="portal-title">Karnataka Public Service Commission</h1>
-      <p class="portal-subtitle">Departmental Examinations (I-Session 2026) — Provisional Result Finder</p>
-      <p class="portal-meta">Notification No. PSC 521 DE/26-27/466 &nbsp;|&nbsp; Dated: 21/11/2026 &nbsp;|&nbsp; Held: July &amp; Aug 2026</p>
+    <!-- Print-Only Unofficial Header -->
+    <div class="print-only print-header-block">
+      <p class="print-header-title">Unofficial Result Summary — Verify with Official KPSC Notification PDF</p>
+      <p class="print-header-sub">Departmental Examinations (I-Session 2026) &bull; Ref: PSC 521 DE/26-27/466, Dated: 21/11/2026 (Held: July &amp; Aug 2026)</p>
+    </div>
 
-      <div class="no-print status-pill-wrap">
-        <span class="status-pill">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>13,038 candidates across 31 centres &bull; Instant Search</span>
+    <!-- Unofficial Search Utility Header -->
+    <header class="no-print utility-header">
+      <div class="unofficial-badge">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <span>UNOFFICIAL SEARCH UTILITY &bull; NOT AN OFFICIAL KPSC WEBSITE</span>
+      </div>
+
+      <div>
+        <div class="title-row">
+          <span class="utility-icon" aria-hidden="true">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0011.01 11.01z" />
+            </svg>
+          </span>
+          <h1 class="utility-title">Dept. Exam Result Search</h1>
+        </div>
+        <p class="utility-subtitle">
+          Quick lookup for I-Session 2026 Departmental Exam results (Held July &amp; Aug 2026) &bull; Ref: PSC 521 DE/26-27/466, Dt: 21/11/2026
+        </p>
+      </div>
+
+      <div class="status-pill-wrap">
+        <span class="status-pill" id="statusPill">
+          <span class="status-dot loading" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">13,038 candidates across 31 centres &bull; Connecting...</span>
         </span>
       </div>
     </header>
 
-    <!-- Offline Preview Notice (only shown if both data/manifest.json & results.json are unavailable) -->
+    <!-- Preview Sample Data Notice (shown only if neither data/manifest.json nor results.json can be fetched) -->
     <div id="previewBanner" class="no-print preview-banner" role="status">
       <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-      <span><strong>Offline Preview Mode:</strong> Result database files were not found. Showing 4 sample records for demonstration.</span>
+      <span><strong>Preview Sample Data Mode:</strong> Live database files (<code>results.json</code> / <code>data/manifest.json</code>) were not reachable. Showing built-in sample records for testing.</span>
     </div>
 
     <!-- Search Card -->
@@ -766,8 +907,7 @@
         <div id="sampleChips" class="sample-chips">
           <span>Try sample:</span>
           <button type="button" class="chip-btn" data-reg="1722062">1722062</button>
-          <button type="button" class="chip-btn" data-reg="1700061">1700061</button>
-          <button type="button" class="chip-btn" data-reg="1700002">1700002</button>
+          <button type="button" class="chip-btn" data-reg="1722008">1722008</button>
           <button type="button" class="chip-btn" data-reg="1700727">1700727</button>
         </div>
       </form>
@@ -776,12 +916,39 @@
     <!-- Result Display Container -->
     <section id="resultArea" class="result-area" aria-live="polite"></section>
 
+    <!-- Note & Official Source Verification Callout (Always Visible) -->
+    <section class="no-print source-callout" aria-label="Note and Official Source Verification">
+      <h2 class="source-callout-title">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Note &amp; Official Source Verification</span>
+      </h2>
+      <p class="source-callout-text">
+        Note: This is an independent, unofficial tool built purely for quick searching and is not affiliated with KPSC.
+        Data is automatically extracted from the published result PDF. Please cross-check your register number in the official source PDF below for final confirmation.
+      </p>
+      <div class="source-actions">
+        <a href="./DE-mkresweb_1796211268.pdf" download="KPSC_DE_I_Session_2026_Results.pdf" class="btn-pdf">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Download Official Source PDF
+        </a>
+        <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener" class="btn-secondary">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+          Open PDF in Browser
+        </a>
+      </div>
+    </section>
+
     <!-- Print-Only Official Disclaimer & Credit -->
     <div class="print-only print-footer-block">
-      <strong>Provisional Result Verification Disclaimer:</strong>
-      This result slip is generated from the KPSC Departmental Examinations (I-Session 2026) Provisional Result Notification
-      (No. PSC 521 DE/26-27/466, Dated: 21/11/2026). Candidates are advised to verify their register numbers against the official
-      PDF published by the Karnataka Public Service Commission.
+      <strong>Disclaimer:</strong>
+      This is an unofficial summary generated for quick reference from the KPSC Departmental Examinations (I-Session 2026) Provisional Result Notification
+      (No. PSC 521 DE/26-27/466, Dated: 21/11/2026). Please cross-check your register number against the official KPSC notification PDF for final confirmation.
       <div class="print-credit">
         Design and Developed by Gangadhar, Statistical Inspector, Taluk Office Malavalli, Mandya
       </div>
@@ -798,9 +965,9 @@
       'use strict';
 
       /* =====================================================================
-         1. EMBEDDED METADATA (0ms STARTUP, ZERO UPFRONT DATABASE DOWNLOAD)
+         1. EMBEDDED METADATA (0ms STARTUP)
          ===================================================================== */
-      const META = {
+      let META = {
         title: "KPSC Departmental Examinations (I-Session 2026)",
         notification: "No. PSC 521 DE/26-27/466",
         date: "21/11/2026",
@@ -809,7 +976,7 @@
         centresCount: 31
       };
 
-      const CENTRES = [
+      let CENTRES = [
         "UNKNOWN","BENGALURU","BELAGAVI","BALLARI","BIDAR","BAGALKOT",
         "CHAMARAJANAGAR","CHIKKABALLAPUR","CHIKKAMAGALURU","CHITRADURGA",
         "DHARWAD","DAVANAGERE","GADAG","HASSAN","HAVERI","KALABURAGI",
@@ -818,7 +985,7 @@
         "YADAGIRI","VIJAYANAGAR"
       ];
 
-      const SUBJECTS = [
+      let SUBJECTS = [
         "ACCOUNTS LOWER","COMMUNITY DEVELOPMENT PART-I","COMMUNITY DEVELOPMENT PART-II",
         "FOREST PAPER-I (FOREST GUARDS ONLY)","FOREST PAPER-II(FOREST GUARDS ONLY)",
         "GENERAL LAW PART-II","KARNATAKA HOME-GUARDS MANUAL",
@@ -850,25 +1017,34 @@
         "EMPLOYMENT EXG.PROCEDURE-LOWER"
       ];
 
-      /* Tiny offline fallback dataset (used only if both data/manifest.json & results.json fail) */
+      /* Built-in sample data (used ONLY if both data/manifest.json & results.json fail) */
       const DEMO_DATA = {
         "1722062": { c: 19, a: [[30, 1], [5, 1], [17, 1]] },
-        "1700061": { c: 1, a: [[47, 2], [48, 2]], b: [[49, "Passed in Paper-2 to 5"]] },
-        "1700002": { c: 1, a: [[0, 2], [34, 1]], x: [[17, "Exemption in Paper 2"]] },
+        "1722008": { c: 19, a: [[0, 2], [5, 2], [17, 2], [18, 2], [30, 1], [35, 1]] },
         "1700727": { c: 1, w: ["WITH-HELD AS PER EFILE: KPSCKA/DEBR/DEFL/15/2026-DEPT EXAM (COMP NO:365389) DT:13-10-2026"] }
       };
 
       /* =====================================================================
-         2. SHARDING, PREDICTIVE PREFETCH & CACHE API ENGINE
+         2. ULTRA-FAST DATA ENGINE (SHARDED -> MONOLITH -> DEMO + CACHE API)
          ===================================================================== */
-      const CACHE_NAME = 'kpsc-de-2026-v2';
-      const shardCache = new Map(); // prefix -> Promise<Object|null>
-      let shardMode = 'unknown';    // 'unknown' | 'sharded' | 'monolith' | 'demo'
-      let manifestPromise = null;
-      let monolithPromise = null;
+      const CACHE_NAME = 'kpsc-de-2026-v3';
+      const shardCache = new Map(); // prefix4 -> Promise<Object|null>
+      let dataMode = 'init';        // 'init' | 'sharded' | 'monolith' | 'demo'
+      let initPromise = null;
+      let monolithData = null;
+
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const previewBanner = document.getElementById('previewBanner');
+      const sampleChips = document.getElementById('sampleChips');
+
+      function setStatus(state, text) {
+        statusDot.className = 'status-dot' + (state === 'loading' ? ' loading' : state === 'demo' ? ' demo' : '');
+        statusText.textContent = text;
+      }
 
       /**
-       * Helper: Fetch JSON with browser Cache API backing for instant repeat visits
+       * Cache-first JSON fetch with background cache write
        */
       async function fetchJsonCached(url) {
         if ('caches' in window) {
@@ -878,7 +1054,7 @@
             if (cached && cached.ok) {
               return { ok: true, status: 200, data: await cached.json() };
             }
-          } catch (_) { /* Cache API unavailable (e.g., private mode) */ }
+          } catch (_) { /* Cache API unavailable */ }
         }
 
         const res = await fetch(url, { cache: 'default' });
@@ -900,81 +1076,59 @@
       }
 
       /**
-       * Checks once whether data/manifest.json exists to confirm sharded mode
+       * Non-blocking bootstrap: checks data/manifest.json first, falls back to results.json, then demo
        */
-      async function checkManifestOnce() {
-        if (manifestPromise) return manifestPromise;
-        manifestPromise = (async () => {
+      function initDataSource() {
+        if (initPromise) return initPromise;
+        initPromise = (async () => {
+          // 1. Check for sharded prefix manifest
           try {
-            const res = await fetch('./data/manifest.json', { cache: 'default' });
-            if (res.ok) {
-              shardMode = 'sharded';
-              return true;
+            const man = await fetchJsonCached('./data/manifest.json');
+            if (man.ok && man.data) {
+              if (man.data.meta) META = Object.assign({}, META, man.data.meta);
+              if (Array.isArray(man.data.c)) CENTRES = man.data.c;
+              if (Array.isArray(man.data.s)) SUBJECTS = man.data.s;
+              dataMode = 'sharded';
+              setStatus('ready', `${Number(META.totalCandidates).toLocaleString()} candidates across ${META.centresCount} centres • Ready`);
+              return;
             }
           } catch (_) {}
-          return false;
+
+          // 2. Fallback to monolith results.json (Cache API makes repeat visits <50ms)
+          try {
+            const mono = await fetchJsonCached('./results.json');
+            if (mono.ok && mono.data && mono.data.d) {
+              monolithData = mono.data.d;
+              if (mono.data.meta) META = Object.assign({}, META, mono.data.meta);
+              if (Array.isArray(mono.data.c)) CENTRES = mono.data.c;
+              if (Array.isArray(mono.data.s)) SUBJECTS = mono.data.s;
+              dataMode = 'monolith';
+              setStatus('ready', `${Number(META.totalCandidates).toLocaleString()} candidates across ${META.centresCount} centres • Ready`);
+              return;
+            }
+          } catch (_) {}
+
+          // 3. Offline preview sample fallback
+          dataMode = 'demo';
+          setStatus('demo', 'Preview Mode (Sample Data)');
+          previewBanner.classList.add('visible');
+          sampleChips.classList.add('visible');
         })();
-        return manifestPromise;
+        return initPromise;
       }
 
       /**
-       * Loads monolith ./results.json (Cache API first, then network)
-       */
-      async function loadMonolith() {
-        if (monolithPromise) return monolithPromise;
-        monolithPromise = (async () => {
-          try {
-            const res = await fetchJsonCached('./results.json');
-            if (res.ok && res.data && res.data.d) {
-              shardMode = 'monolith';
-              return res.data;
-            }
-          } catch (_) {}
-          // Both sharded and monolith unavailable -> Demo fallback
-          shardMode = 'demo';
-          showDemoModeUI();
-          return null;
-        })();
-        return monolithPromise;
-      }
-
-      /**
-       * Predictively prefetches data/${prefix}.json as soon as 4 digits are typed
+       * Predictive 4-digit prefix prefetch (only runs in sharded mode)
        */
       function prefetchShard(prefix) {
-        if (!/^\d{4}$/.test(prefix)) return null;
-        if (shardMode === 'monolith' || shardMode === 'demo') return null;
+        if (dataMode !== 'sharded' || !/^\d{4}$/.test(prefix)) return null;
         if (shardCache.has(prefix)) return shardCache.get(prefix);
 
         const p = (async () => {
           try {
             const res = await fetchJsonCached(`./data/${prefix}.json`);
-            if (res.ok && res.data) {
-              shardMode = 'sharded';
-              return res.data;
-            }
-            if (res.status === 404) {
-              if (shardMode === 'sharded') {
-                // Sharded mode already confirmed; 404 means no candidates for this prefix
-                return null;
-              }
-              const hasManifest = await checkManifestOnce();
-              if (hasManifest) {
-                return null;
-              }
-              // No manifest -> switch to monolith results.json
-              await loadMonolith();
-              return null;
-            }
-          } catch (_) {
-            // Network or file:// error -> attempt manifest/monolith fallback
-            if (shardMode === 'unknown') {
-              const hasManifest = await checkManifestOnce();
-              if (!hasManifest) {
-                await loadMonolith();
-              }
-            }
-          }
+            if (res.ok && res.data) return res.data;
+          } catch (_) {}
           return null;
         })();
 
@@ -983,33 +1137,24 @@
       }
 
       /**
-       * Resolves a 7-digit register number via Shards -> Monolith -> Demo fallback
+       * Resolves a 7-digit register number across active data source
        */
       async function lookupCandidate(regNo) {
-        const prefix = regNo.slice(0, 4);
-        const suffix = regNo.slice(4);
+        await initDataSource();
 
-        // 1. Try sharded mode unless we already know we're in monolith/demo mode
-        if (shardMode === 'unknown' || shardMode === 'sharded') {
+        if (dataMode === 'sharded') {
+          const prefix = regNo.slice(0, 4);
+          const suffix = regNo.slice(4);
           const shard = await prefetchShard(prefix);
-          if (shard) {
-            return shard[suffix] || shard[regNo] || null;
-          }
-          if (shardMode === 'sharded') {
-            return null; // Prefix 404 in confirmed sharded mode
-          }
+          if (!shard) return null;
+          return shard[suffix] || shard[regNo] || null;
         }
 
-        // 2. Fallback to monolith results.json
-        if (shardMode === 'monolith' || shardMode === 'unknown') {
-          const db = await loadMonolith();
-          if (db && db.d) {
-            return db.d[regNo] || null;
-          }
+        if (dataMode === 'monolith' && monolithData) {
+          return monolithData[regNo] || null;
         }
 
-        // 3. Offline preview demo fallback
-        if (shardMode === 'demo') {
+        if (dataMode === 'demo') {
           return DEMO_DATA[regNo] || null;
         }
 
@@ -1017,7 +1162,7 @@
       }
 
       /* =====================================================================
-         3. UI INTERACTIONS & RENDERING
+         3. UI RENDERING & INTERACTIONS
          ===================================================================== */
       const searchForm = document.getElementById('searchForm');
       const regInput = document.getElementById('regInput');
@@ -1025,13 +1170,6 @@
       const searchBtn = document.getElementById('searchBtn');
       const inlineMsg = document.getElementById('inlineMsg');
       const resultArea = document.getElementById('resultArea');
-      const previewBanner = document.getElementById('previewBanner');
-      const sampleChips = document.getElementById('sampleChips');
-
-      function showDemoModeUI() {
-        previewBanner.classList.add('visible');
-        sampleChips.classList.add('visible');
-      }
 
       function showInlineError(msg) {
         inlineMsg.textContent = msg;
@@ -1064,12 +1202,9 @@
         } catch (_) {}
       }
 
-      /**
-       * Renders the candidate's result slip
-       */
       function renderResult(regNo, record) {
         resultArea.classList.remove('visible');
-        void resultArea.offsetWidth; // trigger fade-in
+        void resultArea.offsetWidth;
 
         if (!record) {
           resultArea.innerHTML = `
@@ -1082,12 +1217,13 @@
               <h2 class="not-found-title">Register Number Not Found</h2>
               <p class="not-found-text">
                 Register Number <strong>${escapeHtml(regNo)}</strong> was not found in
-                <strong>Appendix A, B, C, or D</strong> of the KPSC Departmental Examinations (I-Session 2026) provisional notification.
-                Please double-check your 7-digit register number and try again.
+                <strong>Appendix A, B, C, or D</strong>. Candidates who did not pass or qualify for exemption in any paper are not listed in the KPSC notification PDF.
+                Please double-check your 7-digit register number or cross-check directly in the
+                <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;">official source PDF</a>.
               </p>
-              <div class="retotal-note" style="margin-top:18px;text-align:left;">
-                <strong>Official Retotalling Note:</strong> Retotalling option is available only for descriptive papers online within
-                <strong>30 days of 21/11/2026</strong> at <strong>Rs. 100/paper</strong>.
+              <div class="retotal-note" style="margin-top:16px;text-align:left;">
+                <strong>Retotalling Note:</strong> Retotalling option is available only for descriptive papers online within
+                <strong>30 days of ${escapeHtml(META.date)}</strong> at <strong>Rs. 100/paper</strong>.
               </div>
             </div>
           `;
@@ -1101,7 +1237,6 @@
         const appC = Array.isArray(record.x) ? record.x : [];
         const appD = Array.isArray(record.w) ? record.w : [];
 
-        // Overall Status Badge
         let statusLabel = 'PASSED';
         let statusClass = 'badge-emerald';
         if (appD.length > 0) {
@@ -1120,13 +1255,12 @@
 
         let sectionsHtml = '';
 
-        // Appendix-A: Passed Subjects
+        // Appendix-A
         if (appA.length > 0) {
           let rows = '';
           appA.forEach(([subjIdx, classCode], idx) => {
             const subjName = SUBJECTS[subjIdx] || 'Unknown Subject';
-            const isFirst = classCode === 1;
-            const clsBadge = isFirst
+            const clsBadge = classCode === 1
               ? '<span class="badge badge-emerald">First Class</span>'
               : '<span class="badge badge-blue">Pass Class</span>';
             rows += `
@@ -1160,7 +1294,7 @@
           `;
         }
 
-        // Appendix-B: Partial Pass / Graduate Exemption
+        // Appendix-B
         if (appB.length > 0) {
           let items = '';
           appB.forEach(([subjIdx, note]) => {
@@ -1182,7 +1316,7 @@
           `;
         }
 
-        // Appendix-C: Paper-wise Exemptions (valid for 2 years)
+        // Appendix-C
         if (appC.length > 0) {
           let items = '';
           appC.forEach(([subjIdx, note]) => {
@@ -1204,7 +1338,7 @@
           `;
         }
 
-        // Appendix-D: Withheld / Cancelled Notice
+        // Appendix-D
         if (appD.length > 0) {
           let alerts = '';
           appD.forEach((reason) => {
@@ -1241,17 +1375,23 @@
             <div class="result-body">
               ${sectionsHtml}
 
+              <div class="no-print verify-reminder">
+                <strong>Unofficial Summary:</strong> Please cross-check this result against the
+                <a href="./DE-mkresweb_1796211268.pdf" target="_blank" rel="noopener">Official Source PDF</a>
+                for final confirmation.
+              </div>
+
               <div class="retotal-note">
                 <strong>Retotalling Note:</strong> Retotalling option is available only for descriptive papers online within
-                <strong>30 days of ${META.date}</strong> at <strong>Rs. 100/paper</strong>.
+                <strong>30 days of ${escapeHtml(META.date)}</strong> at <strong>Rs. 100/paper</strong>.
               </div>
 
               <div class="no-print action-bar">
                 <button type="button" class="btn-primary" onclick="window.print()">
-                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
                   </svg>
-                  Print / Save A4 PDF
+                  Print Result Slip
                 </button>
                 <button type="button" class="btn-secondary" id="checkAnotherBtn">
                   Check Another
@@ -1307,7 +1447,7 @@
       }
 
       /* =====================================================================
-         4. EVENT LISTENERS & INITIALIZATION
+         4. EVENT LISTENERS & NON-BLOCKING INITIALIZATION
          ===================================================================== */
       regInput.addEventListener('input', () => {
         const digits = regInput.value.replace(/\D/g, '').slice(0, 7);
@@ -1318,7 +1458,7 @@
         hideInlineError();
 
         // Predictive prefetch as soon as 4+ digits are entered
-        if (digits.length >= 4) {
+        if (digits.length >= 4 && dataMode === 'sharded') {
           prefetchShard(digits.slice(0, 4));
         }
       });
@@ -1335,6 +1475,9 @@
         if (!btn) return;
         executeSearch(btn.getAttribute('data-reg'));
       });
+
+      // Kick off non-blocking background data load immediately
+      initDataSource();
 
       // Auto-load result if ?reg=1722062 is present in URL
       window.addEventListener('DOMContentLoaded', () => {
